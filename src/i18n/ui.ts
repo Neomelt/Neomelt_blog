@@ -154,9 +154,9 @@ export const UI_TRANSLATIONS = {
     "about.desc2Suffix": "上找到我。",
     "about.distributionTitle": "站点入口",
     "about.distributionLead":
-      "主站统一使用 www.neomelt.cloud。若主站在你当前网络下访问不稳定，可切换到备用入口。",
+      "主站统一使用 www.neomelt.net。若主站在你当前网络下访问不稳定，可切换到备用入口。",
     "about.distributionHint":
-      "根域名 neomelt.cloud 会自动跳转到主站；GitHub Pages Direct 仅作为备用访问入口。",
+      "根域名 neomelt.net 会自动跳转到主站；GitHub Pages Direct 仅作为备用访问入口。",
     "about.nodePrimary": "主站",
     "about.nodeFallback": "备用",
 
@@ -459,9 +459,9 @@ export const UI_TRANSLATIONS = {
     "about.desc2Suffix": ".",
     "about.distributionTitle": "Site Entrances",
     "about.distributionLead":
-      "The canonical site lives at www.neomelt.cloud. If it is unstable on your network, you can use the fallback entry.",
+      "The canonical site lives at www.neomelt.net. If it is unstable on your network, you can use the fallback entry.",
     "about.distributionHint":
-      "The root domain neomelt.cloud now redirects to the primary site. GitHub Pages Direct is kept only as a fallback.",
+      "The root domain neomelt.net now redirects to the primary site. GitHub Pages Direct is kept only as a fallback.",
     "about.nodePrimary": "Primary",
     "about.nodeFallback": "Fallback",
 
