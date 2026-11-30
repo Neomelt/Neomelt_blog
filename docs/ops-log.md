@@ -1,6 +1,39 @@
 # 运维日志
 
-记录仓库外部的配置变更（Vercel / DNSPod / GitHub 仓库设置等）。这些改动不体现在代码 diff 里，只能靠这里留痕。
+记录仓库外部的配置变更（Cloudflare / Vercel / GitHub 仓库设置 / 旧 DNSPod 等）。这些改动不体现在代码 diff 里，统一在这里留痕。
+
+## 2026-11-30 ~ 2026-12-01 主站与评论后端域名迁移（`neomelt.cloud` → `neomelt.net`）
+
+**背景**：腾讯云注册的 `neomelt.cloud` 将在一个月后到期，`.cloud` 注册局批发价偏高（续费约 ¥169/年），且无国内 ICP 备案需求。决定趁体量尚小时切换至成本价更低、通用兼容性与 `.com` 持平的 `.net` 后缀。
+
+**变更清单（仓库外）**：
+
+| 位置 | 变更 |
+| :--- | :--- |
+| Cloudflare Registrar | 新注册 `neomelt.net`（成本价 `$11.86/年`，首年与续费同价） |
+| Cloudflare DNS（`neomelt.net`） | 新增 CNAME：`@`、`www` → `586483cfd7e19750.vercel-dns-017.com`；`comments` → `comments-db` 专属 CNAME。**全部关闭代理（灰色 `DNS only`）**，避免与 Vercel 证书校验冲突及国内绕路 Cloudflare 免费节点 |
+| Vercel `blog` 项目 → Domains | 新增 `www.neomelt.net`（Production）与 `neomelt.net`（308 → `www.neomelt.net`） |
+| Vercel `blog` 项目 → Env | `PUBLIC_WALINE_SERVER_URL` → `https://comments.neomelt.net` |
+| Vercel `comments-db` 项目 → Domains | 新增 `comments.neomelt.net`（Production）；过渡期暂保留 `comments.neomelt.cloud` |
+| Vercel `comments-db` 项目 → Env | `SECURE_DOMAINS` 更新为 `www.neomelt.net,neomelt.net,comments.neomelt.net,www.neomelt.cloud,neomelt.cloud,comments.neomelt.cloud,neomelt.github.io`；`SITE_URL` 更新为 `https://www.neomelt.net`，并 Redeploy |
+| GitHub 仓库 Secret | `PUBLIC_WALINE_SERVER_URL` → `https://comments.neomelt.net`（GitHub Pages 构建链路） |
+| Vercel 账号整理 | 注销误建的空白 Google 登录账号，将原绑 QQ 邮箱的主账号主邮箱切换为 Gmail，并绑定 Google / GitHub 登录与 2FA |
+
+**仓库内对应提交**：`ebe6e19`（站点源站 / RSS / robots）、`1d427b5`（页面链接 / 友链卡片 / i18n）、`aace950`（`telegram-log.yml` 默认状态地址）。
+
+**验证**（2026-12-01）：
+
+- 不挂代理直连 `https://neomelt.net` 正常 308 跳转至 `https://www.neomelt.net`，HTTPS 证书生效
+- `comments-db` 更新 `SECURE_DOMAINS` / `SITE_URL` 并 Redeploy 后，新域名文章页历史评论与阅读计数恢复正常
+
+**过渡期待办**（旧域名约 1 个月后到期）：
+
+1. 在 Vercel `blog` 项目 → Domains 将 `www.neomelt.cloud` 与 `neomelt.cloud` 改为 308 永久重定向至 `www.neomelt.net`，让旧链接、旧头像与旧 RSS 在到期前平滑过渡。
+2. 确认腾讯云控制台已关闭 `neomelt.cloud` 自动续费，保留解析记录至自然过期。
+3. 通知友链站点更新新主站链接、头像 URL 与 RSS 地址；更新 GitHub 个人资料主页链接。
+4. 旧域名过期后：从 `comments-db` 的 Domains 与 `SECURE_DOMAINS` 清理 `*.neomelt.cloud`；按需在 `comments-db` 的 Vercel WAF 规则中为 `comments.neomelt.net` 同步补配封禁策略。
+
+---
 
 ## 2026-07-18 评论后端迁移至自定义域名（修复大陆无法访问）
 
