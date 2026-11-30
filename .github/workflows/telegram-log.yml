@@ -50,7 +50,7 @@ jobs:
       - name: Compare Vercel site and channel
         id: vercel
         env:
-          STATE_URL: ${{ vars.TELEGRAM_LOG_VERCEL_STATE_URL || vars.TELEGRAM_LOG_STATE_URL || 'https://www.neomelt.cloud/log/latest.json' }}
+          STATE_URL: ${{ vars.TELEGRAM_LOG_VERCEL_STATE_URL || vars.TELEGRAM_LOG_STATE_URL || 'https://www.neomelt.net/log/latest.json' }}
         run: node plugins/telegram-log/bin/check.mjs --state "$STATE_URL"
 
       - name: Compare GitHub Pages site and channel
