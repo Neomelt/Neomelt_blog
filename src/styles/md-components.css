@@ -289,8 +289,8 @@
 
 /* ---------- picture with caption ---------- */
 .prose .md-pic {
-  margin: 1.5rem 0;
-  text-align: center;
+  margin: 1.85rem 0 2.25rem;
+  text-align: left;
 }
 
 .prose .md-pic p {
@@ -299,13 +299,15 @@
 }
 
 .prose .md-pic img {
-  margin: 0 auto;
+  margin: 0;
 }
 
 .prose .md-pic figcaption {
-  margin-top: 0.5rem;
+  margin-top: 0.55rem;
   color: var(--text-muted);
+  opacity: 0.78;
   font-size: 0.85rem;
+  line-height: 1.5;
 }
 
 /* ---------- chat ---------- */
