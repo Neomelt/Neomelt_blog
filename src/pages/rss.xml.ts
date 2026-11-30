@@ -13,7 +13,7 @@ type Site = string | URL;
 
 const FEED_AUTHOR = "Neomelt";
 const FEED_DESCRIPTION = "Latest posts from Neomelt Blog.";
-const FALLBACK_SITE = "https://www.neomelt.cloud/";
+const FALLBACK_SITE = "https://www.neomelt.net/";
 
 function escapeXml(value: string) {
   return value

@@ -29,7 +29,7 @@ const localizeAvatarsIntegration = {
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://www.neomelt.cloud/",
+  site: "https://www.neomelt.net/",
   integrations: [mdx(), sitemap(), localizeAvatarsIntegration],
 
   markdown: {
