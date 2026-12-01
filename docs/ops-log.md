@@ -28,9 +28,9 @@
 
 **过渡期待办**（旧域名约 1 个月后到期）：
 
-1. 在 Vercel `blog` 项目 → Domains 将 `www.neomelt.cloud` 与 `neomelt.cloud` 改为 308 永久重定向至 `www.neomelt.net`，让旧链接、旧头像与旧 RSS 在到期前平滑过渡。
+1. ✅ 2026-12-01 已完成：在 Vercel `blog` 项目 → Domains 将 `www.neomelt.cloud` 与 `neomelt.cloud` 均设为 308 永久重定向至 `www.neomelt.net`，到期前旧链接、旧头像与旧 RSS 平滑过渡。
 2. 确认腾讯云控制台已关闭 `neomelt.cloud` 自动续费，保留解析记录至自然过期。
-3. 通知友链站点更新新主站链接、头像 URL 与 RSS 地址；更新 GitHub 个人资料主页链接。
+3. ✅ 2026-12-01 已完成：已通过邮件、友链评论区与 GitHub 通知全部 10 位挂有旧域名的友链邻居更新主站链接、头像与 RSS；已更新 GitHub 个人资料主页链接。
 4. 旧域名过期后：从 `comments-db` 的 Domains 与 `SECURE_DOMAINS` 清理 `*.neomelt.cloud`；按需在 `comments-db` 的 Vercel WAF 规则中为 `comments.neomelt.net` 同步补配封禁策略。
 
 ---
