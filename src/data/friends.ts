@@ -24,7 +24,7 @@ export const FRIEND_LINKS: FriendLink[] = [
   },
   {
     name: "MareSera",
-    url: "https://blog.maresera.top/friend",
+    url: "https://blog.maresera.top/",
     description: "如今只愿岁月停留，生怕走得太急",
     rss: "https://blog.maresera.top/rss.xml",
     avatar: "https://blog.maresera.top/profile.png",
