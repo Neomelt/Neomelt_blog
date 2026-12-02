@@ -44,9 +44,11 @@ const typeLabelKey: UiTranslationKey =
 const category = (post.data.category ?? "").trim();
 
 const shareImage =
-  typeof post.data.heroImage === "object" && post.data.heroImage
-    ? (post.data.heroImage as ImageMetadata)
-    : undefined;
+  typeof post.data.heroImage === "string"
+    ? post.data.heroImage
+    : typeof post.data.heroImage === "object" && post.data.heroImage
+      ? (post.data.heroImage as ImageMetadata)
+      : undefined;
 
 const hasSidebar = siteLayout.regions.asideStart.length > 0;
 const hasToc = headings.some((h) => h.depth <= 3);

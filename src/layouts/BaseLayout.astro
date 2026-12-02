@@ -17,7 +17,7 @@ export interface Props {
   /** Load the KaTeX stylesheet — only needed on post pages that contain math. */
   katex?: boolean;
   /** Share image. Falls back to the site-wide card when omitted. */
-  image?: ImageMetadata;
+  image?: ImageMetadata | string;
   /**
    * Per-page region overrides. Omit a region to use site.config.ts; pass an
    * empty array to render nothing there on this page.

@@ -13,27 +13,30 @@ import { SITE_EMAIL } from "./consts";
  * Adding a block: write it, register it, name it here.
  */
 import type { ImageMetadata } from "astro";
+import mediaPool from "./data/media-pool.json";
 
 /**
  * Decorative cover art, unrelated to post content.
  *
- * Files in src/assets/covers/ rather than public/ on purpose: only src/ goes
- * through Astro's image pipeline, which is what turns a 5MB pixiv original
- * into the hashed, immutable webp the reference blogs serve. Drop files in
- * (scripts/fetch-covers.mjs does it for you) and they are picked up here with
- * no edit - each post maps to one deterministically from its title.
+ * Remote URLs live in src/data/media-pool.json (hosted on Cloudflare R2);
+ * any local files dropped in src/assets/covers/ are still picked up as well.
  *
- * Empty directory means no covers, and cards fall back to a deterministic
- * gradient panel derived from the post id.
+ * Empty pool means no covers, and cards fall back to a deterministic gradient
+ * panel derived from the post id.
  */
 const coverModules = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/covers/*.{webp,jpg,jpeg,png,avif}",
   { eager: true },
 );
 
-export const coverPool: ImageMetadata[] = Object.keys(coverModules)
-  .sort()
-  .map((key) => coverModules[key]!.default);
+export const coverPool: (ImageMetadata | string)[] = [
+  ...Object.entries(mediaPool.covers)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, url]) => url),
+  ...Object.keys(coverModules)
+    .sort()
+    .map((key) => coverModules[key]!.default),
+];
 
 /**
  * Who the site belongs to. Consumed by widget/Profile and available to any
@@ -65,18 +68,24 @@ export const profile = {
 /**
  * Banner art, kept separate from coverPool on purpose: the masthead showing
  * the same illustration as one of the cards below it reads as an accident.
- * Files go in src/assets/banner/ and are picked up here with no edit.
+ * Remote URLs live in src/data/media-pool.json; local files in
+ * src/assets/banner/ are also picked up if present.
  *
- * Empty directory means the banner falls back to its gradient.
+ * Empty pool means the banner falls back to its gradient.
  */
 const bannerModules = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/banner/*.{webp,jpg,jpeg,png,avif}",
   { eager: true },
 );
 
-export const bannerPool: ImageMetadata[] = Object.keys(bannerModules)
-  .sort()
-  .map((key) => bannerModules[key]!.default);
+export const bannerPool: (ImageMetadata | string)[] = [
+  ...Object.entries(mediaPool.banners)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, url]) => url),
+  ...Object.keys(bannerModules)
+    .sort()
+    .map((key) => bannerModules[key]!.default),
+];
 
 /**
  * The "日常" page: short posts pulled from a public Telegram channel at build

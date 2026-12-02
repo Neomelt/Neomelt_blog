@@ -5,7 +5,7 @@ pubDate: "2026-06-07T14:10:00+08:00"
 updatedDate: "2026-08-29T10:55:26+08:00"
 pinned: false
 hidden: false
-heroImage: "../../assets/covers/148698382.webp"
+heroImage: "https://img.neomelt.net/2026/12/7d6314cb5c2b34895a55989b4dafaf3a.webp"
 category: ""
 series: ""
 tags: []
@@ -13,7 +13,7 @@ type: story
 ---
 
 今年是真的作为观众了，现在回想起来25赛季结束的时候发了个空间：
-![25 赛季结束时发的空间动态：在 RM 赛场看台拍的场地，配文"在现场，新身份（bushi"](../../assets/blog/think-about-rm/image.png)
+![25 赛季结束时发的空间动态：在 RM 赛场看台拍的场地，配文"在现场，新身份（bushi"](https://img.neomelt.net/2026/12/4d381ab40040757edb62615182bb6037.webp)
 
 26赛季前半程我基本都是跟着的，在陪他们烧烤拍完联盟赛完整形态后我就算是彻底的退休了，听他们说后期都没想着能进对抗赛，据说拍完对抗赛的完整形态很多人从心态上就已经崩盘了，甚至都开始写赛季总结了😂，我常常在想：为什么上一年能预见到，再进步一点就能抵达那梦想之地，可经历了一整个赛季的沉浮，却还是只差那么一点？我想了很久，始终想不通。
 

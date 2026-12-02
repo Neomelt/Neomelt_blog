@@ -457,6 +457,66 @@ describe("cover workflow", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("uploads to PicList and updates media-pool.json when the remote pool exists", async () => {
+    await put(".cover-inbox/123456.webp");
+    await put(".cover-inbox/CREDITS.md", `# Cover art\n${credit("123456")}\n`);
+    await put(
+      "src/data/media-pool.json",
+      JSON.stringify(
+        {
+          covers: {
+            234567: "https://img.neomelt.net/2026/12/existing.webp",
+          },
+          banners: {},
+        },
+        null,
+        2,
+      ),
+    );
+    const locked =
+      '---\ntitle: "Old"\nheroImage: "https://img.neomelt.net/2026/12/existing.webp"\n---\nBody\n';
+    await put("src/content/blog/old.md", locked);
+    await put(
+      "src/content/blog/new.md",
+      '---\ntitle: "New"\nheroImage: "../../assets/cover.svg"\n---\nBody\n',
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input, init) => {
+        expect(input).toBe("http://127.0.0.1:36677/upload");
+        const body = JSON.parse(init.body);
+        expect(body.list).toHaveLength(1);
+        const uploaded = await readFile(body.list[0]);
+        expect(await sharp(uploaded).metadata()).toMatchObject({
+          width: 1200,
+          height: 630,
+        });
+        return Response.json({
+          success: true,
+          result: ["https://img.neomelt.net/2026/12/new-cover.webp"],
+        });
+      }),
+    );
+
+    await runCovers(["--accept", "123456"], cwd);
+
+    const pool = JSON.parse(
+      await readFile(join(cwd, "src/data/media-pool.json"), "utf8"),
+    );
+    expect(pool.covers["123456"]).toBe(
+      "https://img.neomelt.net/2026/12/new-cover.webp",
+    );
+    expect(
+      await readFile(join(cwd, "src/content/blog/new.md"), "utf8"),
+    ).toContain("https://img.neomelt.net/2026/12/new-cover.webp");
+    expect(await readFile(join(cwd, "src/content/blog/old.md"), "utf8")).toBe(
+      locked,
+    );
+    await expect(
+      readFile(join(cwd, "src/assets/covers/123456.webp")),
+    ).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
   it.each([
     ["--ranking", "daily_r18"],
     ["--ranking", "daily", "--date", "20260230"],

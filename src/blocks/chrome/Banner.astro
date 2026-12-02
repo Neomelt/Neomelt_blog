@@ -49,16 +49,25 @@ const hasText = Boolean(title || subtitleKey);
 
 <div class:list={["banner", { bleed, full }]} style={`--banner-height: ${height}`}>
   {
-    image && (
-      <Image
-        class="banner-image"
-        src={image}
-        alt=""
-        widths={[720, 1280, 1920]}
-        loading="eager"
-        decoding="async"
-      />
-    )
+    image &&
+      (typeof image === "string" ? (
+        <img
+          class="banner-image"
+          src={image}
+          alt=""
+          loading="eager"
+          decoding="async"
+        />
+      ) : (
+        <Image
+          class="banner-image"
+          src={image}
+          alt=""
+          widths={[720, 1280, 1920]}
+          loading="eager"
+          decoding="async"
+        />
+      ))
   }
   {
     hasText && (

@@ -25,7 +25,7 @@ import { withBase } from "../utils/url";
 interface Props {
   title: string;
   description: string;
-  image?: ImageMetadata;
+  image?: ImageMetadata | string;
   canonicalPath?: string;
   noindex?: boolean;
 }
@@ -37,17 +37,21 @@ const {
   canonicalPath,
   noindex = false,
 } = Astro.props;
-// Crawlers vary in webp support - Twitter and Facebook take it, WeChat is
-// unreliable - so the share image is always re-encoded to jpeg at the
-// standard card size, whatever the source was.
-const ogImage = await getImage({
-  src: image,
-  width: 1200,
-  height: 630,
-  fit: "cover",
-  format: "jpeg",
-  quality: 82,
-});
+// Local images are re-encoded to 1200x630 jpeg for social crawlers; remote
+// CDN URLs (e.g. R2 cover pool) are already sized and used directly.
+const ogImageSrc =
+  typeof image === "string"
+    ? image
+    : (
+        await getImage({
+          src: image,
+          width: 1200,
+          height: 630,
+          fit: "cover",
+          format: "jpeg",
+          quality: 82,
+        })
+      ).src;
 
 const pathname = normalizePathname(Astro.url.pathname);
 const basePathname = normalizePathname(import.meta.env.BASE_URL);
@@ -72,10 +76,11 @@ const resolvedCanonicalPath = canonicalPath
   ? normalizePathname(canonicalPath)
   : canonicalSourcePath;
 const siteOrigin = new URL(SITE_ORIGIN);
-const resolvedImagePath = stripBasePrefix(ogImage.src);
 const canonicalURL = new URL(resolvedCanonicalPath, siteOrigin);
 const rssURL = new URL("rss.xml", siteOrigin);
-const metaImageURL = new URL(resolvedImagePath, siteOrigin);
+const metaImageURL = /^https?:\/\//i.test(ogImageSrc)
+  ? new URL(ogImageSrc)
+  : new URL(stripBasePrefix(ogImageSrc), siteOrigin);
 const isFallbackDeployment =
   import.meta.env.PUBLIC_IS_FALLBACK_DEPLOYMENT === "true";
 const shouldNoindex = noindex || isFallbackDeployment;

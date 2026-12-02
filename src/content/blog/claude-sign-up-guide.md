@@ -3,7 +3,7 @@ title: "2026 最新：国内环境低成本注册 Claude 账号防封教程"
 description: "记录下注册claude账号的过程"
 pubDate: "2026-02-19"
 pinned: false
-heroImage: "../../assets/covers/147747734.webp"
+heroImage: "https://img.neomelt.net/2026/12/b1b627d0df641bae432bcd64ae948da0.webp"
 category: ""
 series: ""
 tags: ["ai", "vibecoding", "claude"]
@@ -53,11 +53,11 @@ tags: ["ai", "vibecoding", "claude"]
 
 找到自己的代理软件的 profiles 界面，找到下面这个方框
 
-![Clash Verge 的 Profiles 页面：右键 Global Extend Config 卡片弹出 Edit File 菜单](../../assets/blog/claude-sign-up-guide/1.png)
+![Clash Verge 的 Profiles 页面：右键 Global Extend Config 卡片弹出 Edit File 菜单](https://img.neomelt.net/2026/12/6e9a0e2f3a184ee6b34ac31f2dcbd489.webp)
 
 然后右键edit进入代码界面,将自己的节点名称写进去（一个字也不能错）
 
-![Global Extend Config 编辑框：用 prepend-rules 把 claude.ai 和 anthropic.com 固定到同一节点](../../assets/blog/claude-sign-up-guide/2.png)
+![Global Extend Config 编辑框：用 prepend-rules 把 claude.ai 和 anthropic.com 固定到同一节点](https://img.neomelt.net/2026/12/d5eb80d7d3bb40de8c4cd2b6b4b7cb24.webp)
 
 设置完之后save然后重启内核即可生效，但是一定要记得将代理模式切为rule，不然如果走的是global的话一旦切换了节点，你Claude的ip也会跳，会引发很大的封号危机。
 

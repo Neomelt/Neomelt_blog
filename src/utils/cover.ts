@@ -15,12 +15,14 @@ import { coverPool } from "../site.config";
  * Ordering is by id, not by date, so adding a post does not reshuffle the
  * covers of everything published after it.
  */
-let assignment: Map<string, ImageMetadata> | null = null;
+type CoverAsset = ImageMetadata | string;
 
-async function buildAssignment(): Promise<Map<string, ImageMetadata>> {
+let assignment: Map<string, CoverAsset> | null = null;
+
+async function buildAssignment(): Promise<Map<string, CoverAsset>> {
   const posts = await getCollection("blog", ({ data }) => !data.hidden);
   const ids = posts.map((post) => post.id).sort();
-  const map = new Map<string, ImageMetadata>();
+  const map = new Map<string, CoverAsset>();
   if (coverPool.length === 0) return map;
   ids.forEach((id, index) => {
     map.set(id, coverPool[index % coverPool.length]!);
@@ -30,7 +32,7 @@ async function buildAssignment(): Promise<Map<string, ImageMetadata>> {
 
 export async function coverForPost(
   postId: string,
-): Promise<ImageMetadata | null> {
+): Promise<CoverAsset | null> {
   assignment ??= await buildAssignment();
   return assignment.get(postId) ?? null;
 }

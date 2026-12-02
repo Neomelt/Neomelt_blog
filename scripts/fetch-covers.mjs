@@ -4,11 +4,14 @@ import { execFile } from "node:child_process";
 import {
   access,
   mkdir,
+  mkdtemp,
   readFile,
   readdir,
+  rm,
   unlink,
   writeFile,
 } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs, promisify } from "node:util";
@@ -231,12 +234,73 @@ function creditLine(id, { title, author }) {
   return `- [${clean(title)}](https://www.pixiv.net/artworks/${id}) — ${clean(author)}`;
 }
 
+const DEFAULT_PICLIST_UPLOAD_URL = "http://127.0.0.1:36677/upload";
+
+async function readMediaPool(poolPath) {
+  if (!(await exists(poolPath))) return null;
+  const parsed = JSON.parse(await readFile(poolPath, "utf8"));
+  return {
+    covers: { ...(parsed?.covers ?? {}) },
+    banners: { ...(parsed?.banners ?? {}) },
+  };
+}
+
+async function writeMediaPool(poolPath, pool) {
+  const sortEntries = (obj) =>
+    Object.fromEntries(
+      Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)),
+    );
+  await mkdir(join(poolPath, ".."), { recursive: true });
+  await writeFile(
+    poolPath,
+    `${JSON.stringify(
+      {
+        covers: sortEntries(pool.covers),
+        banners: sortEntries(pool.banners),
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
+
+async function uploadViaPicList(filePath, uploadUrl) {
+  let response;
+  try {
+    response = await fetch(uploadUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ list: [filePath] }),
+    });
+  } catch (error) {
+    throw new Error(
+      `PicList upload server unreachable at ${uploadUrl} (is piclist.service running?): ${error.message}`,
+    );
+  }
+  if (!response.ok) {
+    throw new Error(
+      `PicList upload failed (HTTP ${response.status}) for ${filePath}`,
+    );
+  }
+  const payload = await response.json();
+  const url = payload?.success && Array.isArray(payload.result)
+    ? payload.result[0]
+    : null;
+  if (typeof url !== "string" || !url.startsWith("http")) {
+    throw new Error(`PicList upload returned no URL for ${filePath}`);
+  }
+  return url;
+}
+
 async function importedIds(dirs) {
-  return new Set(
-    (await images(dirs.covers))
+  const pool = await readMediaPool(dirs.pool);
+  return new Set([
+    ...(await images(dirs.covers))
       .concat(await images(dirs.banner))
       .map((file) => file.match(IMAGE)[1]),
-  );
+    ...Object.keys(pool?.covers ?? {}),
+    ...Object.keys(pool?.banners ?? {}),
+  ]);
 }
 
 async function refreshInbox(dirs, banner) {
@@ -326,10 +390,16 @@ async function cleanImported(dirs, ids) {
 
 async function acceptReviewed(options, cwd, dirs) {
   const target = options.banner ? dirs.banner : dirs.covers;
+  const poolKey = options.banner ? "banners" : "covers";
+  const pool = await readMediaPool(dirs.pool);
+  const useRemotePool = Boolean(pool || process.env.PICLIST_UPLOAD_URL);
+  const uploadUrl =
+    process.env.PICLIST_UPLOAD_URL || DEFAULT_PICLIST_UPLOAD_URL;
   const { entries } = await readCredits(dirs.inbox);
-  const existing = new Set(
-    (await images(target)).map((file) => file.match(IMAGE)[1]),
-  );
+  const existing = new Set([
+    ...(await images(target)).map((file) => file.match(IMAGE)[1]),
+    ...Object.keys(pool?.[poolKey] ?? {}),
+  ]);
   const pending = [];
   // Validate and encode the whole selection before adding it to the pool.
   for (const id of options.ids) {
@@ -352,13 +422,40 @@ async function acceptReviewed(options, cwd, dirs) {
     pending.push({ id, buffer });
   }
   await mkdir(target, { recursive: true });
-  await appendCredits(
-    target,
-    pending.map(({ id }) => [id, entries.get(id)]),
-  );
-  for (const { id, buffer } of pending) {
-    await writeFile(join(target, `${id}.webp`), buffer, { flag: "wx" });
-    console.log(`  imported ${id} -> ${options.banner ? "banner" : "covers"}`);
+  if (useRemotePool) {
+    const nextPool = pool ?? { covers: {}, banners: {} };
+    const stageDir = pending.length
+      ? await mkdtemp(join(tmpdir(), "neomelt-cover-upload-"))
+      : null;
+    try {
+      for (const { id, buffer } of pending) {
+        const tempFile = join(stageDir, `${id}.webp`);
+        await writeFile(tempFile, buffer);
+        const url = await uploadViaPicList(tempFile, uploadUrl);
+        nextPool[poolKey][id] = url;
+        console.log(
+          `  uploaded ${id} -> ${url} (${options.banner ? "banner" : "covers"})`,
+        );
+      }
+      if (pending.length) {
+        await writeMediaPool(dirs.pool, nextPool);
+      }
+    } finally {
+      if (stageDir) await rm(stageDir, { recursive: true, force: true });
+    }
+    await appendCredits(
+      target,
+      pending.map(({ id }) => [id, entries.get(id)]),
+    );
+  } else {
+    await appendCredits(
+      target,
+      pending.map(({ id }) => [id, entries.get(id)]),
+    );
+    for (const { id, buffer } of pending) {
+      await writeFile(join(target, `${id}.webp`), buffer, { flag: "wx" });
+      console.log(`  imported ${id} -> ${options.banner ? "banner" : "covers"}`);
+    }
   }
   if (!options.banner) {
     const { stdout } = await exec(
@@ -384,6 +481,7 @@ export async function runCovers(argv, cwd = process.cwd()) {
     inbox: join(cwd, ".cover-inbox"),
     covers: join(cwd, "src/assets/covers"),
     banner: join(cwd, "src/assets/banner"),
+    pool: join(cwd, "src/data/media-pool.json"),
   };
   if (options.review) {
     await refreshInbox(dirs, options.banner);

@@ -4,7 +4,7 @@ description: "当 AI 逐渐强大到可以替代掉一些 work 的时候，我�
 pubDate: "2026-08-05T02:00:00+08:00"
 pinned: false
 hidden: false
-heroImage: "../../assets/covers/139388781.webp"
+heroImage: "https://img.neomelt.net/2026/12/0d9cadf66a1695fccf02922172ea3260.webp"
 category: "随便写写"
 series: ""
 tags: ["思考", "AI", "机器人"]
@@ -12,7 +12,7 @@ tags: ["思考", "AI", "机器人"]
 
 前两天在X上看到Tairan He的一句评论："Everyone will have their Lee Sedol moment, just at a different time."
 
-![Tairan He 在 X 上谈每个人的 Lee Sedol moment](../../assets/blog/whats-Lee-sedol-moment-of-robotics/1.png)
+![Tairan He 在 X 上谈每个人的 Lee Sedol moment](https://img.neomelt.net/2026/12/5817ee408a9a2a2828d72d059b894aab.webp)
 
 从我大学拥有自己电脑后第一次接触 AI 时的 GPT 3.5，到现如今的 Claude Mythos 5/Fable 5 系列、Opus 5、GPT 5.6、DeepSeek V4 等模型百花齐放的景象，才过去了不到三年的时间，AI 已经从曾经那个只是存在于 web chat、鲜为人知的东西变成了如今无人不晓的智能助手，在这期间，来了很多人，走了更多的人。
 

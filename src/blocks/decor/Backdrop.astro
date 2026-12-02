@@ -53,13 +53,17 @@ const hasLightVariant = Boolean(image && lightImage && image !== lightImage);
         data-theme-image={hasLightVariant ? "dark" : undefined}
         style={`filter: blur(${blur}px)`}
       >
-        <Image
-          src={image}
-          alt=""
-          widths={[960, 1600, 2400]}
-          loading="eager"
-          decoding="async"
-        />
+        {typeof image === "string" ? (
+          <img src={image} alt="" loading="eager" decoding="async" />
+        ) : (
+          <Image
+            src={image}
+            alt=""
+            widths={[960, 1600, 2400]}
+            loading="eager"
+            decoding="async"
+          />
+        )}
       </div>
     )
   }
@@ -70,13 +74,17 @@ const hasLightVariant = Boolean(image && lightImage && image !== lightImage);
         data-theme-image="light"
         style={`filter: blur(${blur}px)`}
       >
-        <Image
-          src={lightImage}
-          alt=""
-          widths={[960, 1600, 2400]}
-          loading="lazy"
-          decoding="async"
-        />
+        {typeof lightImage === "string" ? (
+          <img src={lightImage} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <Image
+            src={lightImage}
+            alt=""
+            widths={[960, 1600, 2400]}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
       </div>
     )
   }
