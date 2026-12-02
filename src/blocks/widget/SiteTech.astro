@@ -1,0 +1,162 @@
+---
+import GlassPanel from "../surface/GlassPanel.astro";
+import { getDefaultUiText } from "../../i18n/ui";
+
+/**
+ * Compact infrastructure colophon for the sidebar: framework, hosting
+ * platform, image storage, and comment engine. Follows the same hairline
+ * key/value rhythm as BlogStats without extra chrome.
+ */
+export interface Props {
+  /** Hide the panel heading when the surrounding layout supplies one. */
+  heading?: boolean;
+}
+
+const { heading = true } = Astro.props;
+
+const isFallbackDeployment =
+  import.meta.env.PUBLIC_IS_FALLBACK_DEPLOYMENT === "true";
+const deployPlatform = isFallbackDeployment ? "GitHub Pages" : "Vercel";
+---
+
+<GlassPanel class="site-tech">
+  {
+    heading && (
+      <h2 class="site-tech-title" data-i18n="widget.techTitle">
+        {getDefaultUiText("widget.techTitle")}
+      </h2>
+    )
+  }
+  <dl class="site-tech-list">
+    <div class="site-tech-row">
+      <dt data-i18n="widget.techFramework">
+        {getDefaultUiText("widget.techFramework")}
+      </dt>
+      <dd>
+        <svg
+          class="site-tech-icon"
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          aria-hidden="true"
+        >
+          <path
+            fill="currentColor"
+            d="M5.68 11.47c-.6-.55-.78-1.7-.53-2.54.44.53 1.05.7 1.68.79.97.15 1.92.09 2.83-.35.1-.05.2-.12.31-.19.08.24.11.49.07.75-.07.58-.34 1.07-.81 1.43-.19.15-.39.29-.58.43-.6.44-.76.96-.53 1.66l.03.09c-.31-.15-.55-.36-.73-.64-.19-.3-.29-.62-.29-.98 0-.17 0-.34-.02-.5-.06-.41-.25-.59-.61-.6-.38-.01-.68.22-.8.6-.01.03-.02.05-.02.08Zm-3.13-.95S4.17 9.73 5.8 9.73l1.23-3.8c.05-.18.18-.31.33-.31.15 0 .28.13.33.31l1.23 3.8c1.92 0 3.25.79 3.25.79L9.82 3.43c-.09-.25-.23-.41-.49-.41H5.39c-.26 0-.4.16-.49.41L2.55 10.52Z"
+          ></path>
+        </svg>
+        <span>Astro</span>
+      </dd>
+    </div>
+    <div class="site-tech-row">
+      <dt data-i18n="widget.techDeploy">
+        {getDefaultUiText("widget.techDeploy")}
+      </dt>
+      <dd>
+        {
+          isFallbackDeployment ? (
+            <svg
+              class="site-tech-icon"
+              viewBox="0 0 16 16"
+              width="13"
+              height="13"
+              aria-hidden="true"
+            >
+              <path
+                fill="currentColor"
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              />
+            </svg>
+          ) : (
+            <svg
+              class="site-tech-icon"
+              viewBox="0 0 16 16"
+              width="12"
+              height="12"
+              aria-hidden="true"
+            >
+              <path fill="currentColor" d="M8 2 14.8 13.5H1.2L8 2Z" />
+            </svg>
+          )
+        }
+        <span>{deployPlatform}</span>
+      </dd>
+    </div>
+    <div class="site-tech-row">
+      <dt data-i18n="widget.techStorage">
+        {getDefaultUiText("widget.techStorage")}
+      </dt>
+      <dd>
+        <svg
+          class="site-tech-icon"
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          aria-hidden="true"
+        >
+          <path
+            fill="currentColor"
+            d="M11.6 11.8H3.8a2.3 2.3 0 0 1-.4-4.56A3.4 3.4 0 0 1 9.8 6a2.9 2.9 0 0 1 1.8 5.8Z"
+          ></path>
+        </svg>
+        <span>Cloudflare R2</span>
+      </dd>
+    </div>
+    <div class="site-tech-row">
+      <dt data-i18n="widget.techComments">
+        {getDefaultUiText("widget.techComments")}
+      </dt>
+      <dd>
+        <span>Waline</span>
+      </dd>
+    </div>
+  </dl>
+</GlassPanel>
+
+<style>
+  .site-tech-title {
+    margin: 0 0 0.65rem;
+    font-size: calc(0.88rem * var(--widget-scale, 1));
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .site-tech-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+    margin: 0;
+  }
+
+  .site-tech-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .site-tech-row dt {
+    font-size: calc(0.82rem * var(--widget-scale, 1));
+    color: var(--text-muted);
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .site-tech-row dd {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: calc(0.8rem * var(--widget-scale, 1));
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .site-tech-icon {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    opacity: 0.85;
+  }
+</style>

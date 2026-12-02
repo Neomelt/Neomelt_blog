@@ -10,6 +10,7 @@ import FriendCircle from "./widget/FriendCircle.astro";
 import MusicPlayer from "./widget/MusicPlayer.astro";
 import Profile from "./widget/Profile.astro";
 import SidebarNav from "./widget/SidebarNav.astro";
+import SiteTech from "./widget/SiteTech.astro";
 import TagCloud from "./widget/TagCloud.astro";
 import TelegramChannel from "./widget/TelegramChannel.astro";
 import WritingHeatmap from "./widget/WritingHeatmap.astro";
@@ -49,6 +50,7 @@ export const BLOCKS = {
   "widget/MusicPlayer": MusicPlayer,
   "widget/Profile": Profile,
   "widget/SidebarNav": SidebarNav,
+  "widget/SiteTech": SiteTech,
   "widget/TagCloud": TagCloud,
   "widget/TelegramChannel": TelegramChannel,
   // Implemented and registered, deliberately not placed in site.config.ts.

@@ -118,6 +118,7 @@ export const siteLayout = {
       "widget/WritingPulse",
       "widget/BlogStats",
       { use: "widget/TagCloud", props: { limit: 18 } },
+      "widget/SiteTech",
     ],
 
     floating: [

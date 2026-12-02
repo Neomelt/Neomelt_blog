@@ -43,6 +43,11 @@ export const UI_TRANSLATIONS = {
     "widget.tagsTitle": "标签",
     "widget.pulseTitle": "写作脉冲",
     "widget.pulseSub": "近 12 个月",
+    "widget.techTitle": "技术信息",
+    "widget.techFramework": "驱动框架",
+    "widget.techDeploy": "部署平台",
+    "widget.techStorage": "图片存储",
+    "widget.techComments": "评论系统",
 
     "reader.title": "阅读设置",
     "reader.aria": "阅读设置面板",
@@ -345,6 +350,11 @@ export const UI_TRANSLATIONS = {
     "widget.tagsTitle": "Tags",
     "widget.pulseTitle": "Writing pulse",
     "widget.pulseSub": "12 months",
+    "widget.techTitle": "Built with",
+    "widget.techFramework": "Framework",
+    "widget.techDeploy": "Deployed on",
+    "widget.techStorage": "Image host",
+    "widget.techComments": "Comments",
 
     "reader.title": "Reading settings",
     "reader.aria": "Reading settings panel",
