@@ -5,7 +5,6 @@ pubDate: "2026-06-07T14:10:00+08:00"
 updatedDate: "2026-08-29T10:55:26+08:00"
 pinned: false
 hidden: false
-heroImage: "https://img.neomelt.net/2026/12/7d6314cb5c2b34895a55989b4dafaf3a.webp"
 category: ""
 series: ""
 tags: []

@@ -3,7 +3,6 @@ title: "git命令速查"
 description: "速查"
 pubDate: "2025-1-31"
 pinned: false
-heroImage: "https://img.neomelt.net/2026/12/705121d7b1368733af151ec90833cd4d.webp"
 category: "知识"
 series: ""
 tags: ["git", "速查"]

@@ -3,7 +3,6 @@ title: "Ubuntu系统雾凇输入法配置"
 description: "记录下Ubuntu配置雾凇输入法的过程"
 pubDate: "2026-02-18"
 pinned: false
-heroImage: "https://img.neomelt.net/2026/12/980f9aec15175c79d6e93019ef385e4b.webp"
 category: ""
 series: ""
 tags: ["输入法", "Ubuntu"]

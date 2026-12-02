@@ -2,7 +2,6 @@
 title: "为什么我重新搭了一个博客"
 description: "关于写博客这件事，以及我在学什么"
 pubDate: "2025-08-14"
-heroImage: "https://img.neomelt.net/2026/12/754b5f0cd532aa3f40162b031b39ecb3.webp"
 category: "随便写写"
 series: ""
 tags: ["随想"]

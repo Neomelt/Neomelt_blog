@@ -27,10 +27,7 @@ npm run dev
 
 ### 列表展示与封面池职责
 
-当前 `PostCard.astro` 为纯文字列表行，不渲染封面缩略图。文章 `heroImage` 与 `src/data/media-pool.json` 封面池仍保留两项职责：
-
-- 作为 OpenGraph / Twitter 社交分享图（入池时已裁切为 `1200×630` WebP 并托管至 `img.neomelt.net`；缺失封面时回退至本地 `src/assets/cover-og.png`）。
-- 后续若恢复列表封面，在 `PostCard.astro` 中重新渲染 `.post-cover` 即可复用现有 `arrangements/*.css`。
+当前 `PostCard.astro` 为纯文字列表行，且博文默认不再配置单独的 `heroImage`（社交分享图统一回退至本地 `src/assets/cover-og.png`）。封面抓取/锁定脚本（`npm run covers` / `covers:lock`）与 `src/data/media-pool.json` 保留备用；若某篇文章需定制分享图，在 frontmatter 填 `heroImage: "https://img.neomelt.net/..."` 即可；后续若恢复列表封面，在 `PostCard.astro` 重新渲染 `.post-cover` 即可复用现有 `arrangements/*.css`。
 
 ---
 
@@ -98,8 +95,7 @@ npm run friends:check
 ## 发文章
 
 ```bash
-npm run new           # 交互式创建带 frontmatter 的 md
-npm run covers:lock   # 为缺少封面的文章分配一张未占用封面
+npm run new           # 交互式创建带 frontmatter 的 md（默认不写 heroImage）
 ```
 
 常用参数：`--title`、`--slug`、`--desc`、`--tags`、`--category`、`--series`、`--pinned`、`--hidden`、`--type`（`tech` / `story`）、`--hero`、`--pubDate`、`--dry-run`。已有文章缺失 frontmatter 可用 `npm run watch:frontmatter` 自动补齐（不覆盖已有头信息）。
@@ -205,6 +201,10 @@ frontmatter 填写非空 `series`（如 `series: "网络与远程访问"`）即�
 
 :::pic[图片说明]
 ![alt](https://img.neomelt.net/2026/12/example.webp)
+:::
+
+:::pic[长图或手机竖屏截图可加 collapse 默认收起]{collapse}
+![alt](https://img.neomelt.net/2026/12/tall-screenshot.webp)
 :::
 
 :::chat{me="Neomelt"}

@@ -2,7 +2,6 @@
 title: "Rust入门指南"
 description: "从所有权到错误处理，系统梳理 Rust 核心概念"
 pubDate: "2025-08-16"
-heroImage: "https://img.neomelt.net/2026/12/285ca2e8388b6a0a633b0f8774c07257.webp"
 category: "coding"
 tags: ["Rust", "study"]
 ---

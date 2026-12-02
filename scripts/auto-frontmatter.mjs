@@ -40,7 +40,6 @@ function buildFrontmatter(title) {
     `pubDate: ${formatYamlString(formatLocalIsoWithOffset(new Date()))}`,
     "pinned: false",
     "hidden: false",
-    `heroImage: ${formatYamlString("../../assets/cover.svg")}`,
     `category: ${formatYamlString("")}`,
     `series: ${formatYamlString("")}`,
     "tags: []",

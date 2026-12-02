@@ -4,7 +4,6 @@ description: "当 AI 逐渐强大到可以替代掉一些 work 的时候，我�
 pubDate: "2026-08-05T02:00:00+08:00"
 pinned: false
 hidden: false
-heroImage: "https://img.neomelt.net/2026/12/0d9cadf66a1695fccf02922172ea3260.webp"
 category: "随便写写"
 series: ""
 tags: ["思考", "AI", "机器人"]

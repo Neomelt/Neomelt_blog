@@ -85,21 +85,26 @@ function buildFrontmatter({
     tags.length > 0
       ? `[${tags.map((tag) => formatYamlString(tag)).join(", ")}]`
       : "[]";
-  return [
+  const lines = [
     "---",
     `title: ${formatYamlString(title)}`,
     `description: ${formatYamlString(description)}`,
     `pubDate: ${formatYamlString(pubDate)}`,
     `pinned: ${pinned}`,
     `hidden: ${hidden}`,
-    `heroImage: ${formatYamlString(heroImage)}`,
+  ];
+  if (heroImage) {
+    lines.push(`heroImage: ${formatYamlString(heroImage)}`);
+  }
+  lines.push(
     `category: ${formatYamlString(category)}`,
     `series: ${formatYamlString(series)}`,
     `tags: ${tagText}`,
     `type: ${type}`,
     "---",
     "",
-  ].join("\n");
+  );
+  return lines.join("\n");
 }
 
 function printHelp() {
@@ -119,7 +124,7 @@ Optional flags:
   --pinned true|false                     (default: false)
   --hidden true|false                     (default: false)
   --type tech|story                       (default: tech; story = essay layout)
-  --hero "../../assets/cover.svg"
+  --hero "https://img.neomelt.net/..."    (optional; omitted by default)
   --pubDate "2026-02-24T18:30:00+08:00"   (default: now)
   --dry-run
   --help`);
@@ -186,7 +191,7 @@ async function main() {
   }
   const heroImage =
     (args.hero && String(args.hero).trim()) ||
-    (await ask("Hero image", "../../assets/cover.svg"));
+    (await ask("Hero image (optional)", ""));
   const pubDate =
     (args.pubDate && String(args.pubDate).trim()) ||
     (await ask("pubDate", nowIso));

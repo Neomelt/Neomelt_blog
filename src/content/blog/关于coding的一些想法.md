@@ -4,7 +4,6 @@ description: "最近看了很多东西，也想了很多，将自己的心流记
 pubDate: "2026-2-20"
 updatedDate: "2026-08-27T16:36:50+08:00"
 pinned: false
-heroImage: "https://img.neomelt.net/2026/12/bb654dd7402930ea31c2aa60c6eb2468.webp"
 category: "随便写写"
 series: ""
 tags: ["思考", "coding", "计算机"]
