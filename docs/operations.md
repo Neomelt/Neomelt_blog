@@ -15,21 +15,21 @@ npm run dev
 
 站点是 Astro 7 静态构建，输出 30 个静态路由页面、共享 hash JS/CSS 模块、优化图片，以及搜索索引、RSS、sitemap、友链动态和日常指纹。客户端不重渲染正文，仅运行主题、i18n、阅读设置、搜索、图片灯箱与按需懒加载的 Waline 评论。
 
-- `src/blocks/registry.ts`：登记 15 个可放进页面区域的 block（含桌面常驻左栏 `widget/SidebarNav`、写作频率柱状图 `widget/WritingPulse`、`widget/BlogStats`、`widget/TagCloud`、`behavior/ImageLightbox` 等）。固定 chrome、全局行为和依赖页面数据的组件（如 `TableOfContents`）由 layout / page 直接挂载。
+- `src/blocks/registry.ts`：登记 16 个可放进页面区域的 block（含桌面常驻左栏 `widget/SidebarNav`、写作频率柱状图 `widget/WritingPulse`、`widget/BlogStats`、`widget/TagCloud`、`widget/SiteTech`、`behavior/ImageLightbox` 等）。固定 chrome、全局行为和依赖页面数据的组件（如 `TableOfContents`）由 layout / page 直接挂载。
 - `src/skins/index.ts`：皮肤名与 `theme-color` 登记表，token 位于 `src/skins/<name>/tokens.css`。当前仅保留 `minimal` 皮肤，契约支持扩展新皮肤。
 - `src/arrangements/index.ts`：文章列表排版的 5 种样式登记表，规则位于 `src/arrangements/<name>.css`，默认 `list`。
 - `src/site.config.ts`：将 block、默认皮肤和排版装配到页面区域。桌面端（`>= 1100px`）由 `asideStart` 的 `SidebarNav` 接管导航并隐藏顶部 `#site-header`，窄屏回退到顶栏。
 - `src/consts.ts`：集中维护 `SITE_TITLE`、`SITE_ORIGIN`（`https://www.neomelt.net/`）、`SITE_EMAIL` 与 `SITE_START_DATE`。
-- `src/assets/`：文章配图、封面池与背景图统一放这里以走 Astro 图片管线；不要放 `public/`，否则会多发一份未压缩原图。
+- `src/assets/`：仅保留站点级小图（`avatar.jpg`、`cover-og.png`、`cover.svg`）与 `covers/`、`banner/` 下的 `CREDITS.md` 署名文件；文章正文配图、封面池与背景图统一托管在 Cloudflare R2 图床 `https://img.neomelt.net/`（封面与背景图索引见 `src/data/media-pool.json`）。
 - `src/i18n/ui.ts`：中英文词典打包为共享 ES Module，不再内联到每页 HTML。
 
 完整结构见 [architecture/diagram.html](architecture/diagram.html) 与同目录 PNG。
 
 ### 列表展示与封面池职责
 
-当前 `PostCard.astro` 为纯文字列表行，不渲染封面缩略图。文章 `heroImage` 与 `src/assets/covers/` 封面池仍保留两项职责：
+当前 `PostCard.astro` 为纯文字列表行，不渲染封面缩略图。文章 `heroImage` 与 `src/data/media-pool.json` 封面池仍保留两项职责：
 
-- 构建期在 `BaseHead.astro` 中自动裁切为 `1200×630` JPEG，用于 OpenGraph / Twitter 社交分享图。
+- 作为 OpenGraph / Twitter 社交分享图（入池时已裁切为 `1200×630` WebP 并托管至 `img.neomelt.net`；缺失封面时回退至本地 `src/assets/cover-og.png`）。
 - 后续若恢复列表封面，在 `PostCard.astro` 中重新渲染 `.post-cover` 即可复用现有 `arrangements/*.css`。
 
 ---
@@ -110,9 +110,10 @@ npm run covers:lock   # 为缺少封面的文章分配一张未占用封面
 
 ---
 
-## 封面管理
+## 图床与封面管理
 
-封面放 `src/assets/covers/`，在 frontmatter 用相对路径引用（如 `heroImage: "../../assets/covers/148651669.webp"`）。
+- **正文配图**：通过本机常驻的 `piclist.service`（监听 `127.0.0.1:36677`）上传至 Cloudflare R2（`https://img.neomelt.net/{Y}/{m}/{md5}.webp`，自动转 85% WebP、去 EXIF、跳过 `.svg`/`.gif`/`.webp`），在文章中直接写外链 Markdown 即可。
+- **封面与背景池**：图床 URL 登记在 `src/data/media-pool.json`，署名记录保留在 `src/assets/covers/CREDITS.md` 与 `src/assets/banner/CREDITS.md`。
 
 ### 抓取与入池
 
@@ -120,12 +121,13 @@ npm run covers:lock   # 为缺少封面的文章分配一张未占用封面
 npm run covers -- --ranking daily --take 8        # 排行榜：daily / weekly / monthly，可用 --date YYYYMMDD
 npm run covers -- --search "<标签>" --take 8       # 按 Pixiv 标签抓取
 npm run covers -- --review                        # 生成并打开 .cover-inbox/index.html 预览页
-npm run covers -- --accept 148682428 147803538    # 裁成 1200×630 入池、记录署名并分配封面
+npm run covers -- --accept 148682428 147803538    # 裁成 1200×630 经 PicList 上传 R2、更新 media-pool.json 与署名并分配封面
 ```
 
 - 候选图下载到 `.cover-inbox/`（不进 Git），默认过滤宽度 ≥1200 的横向全年龄单图，按作品 ID 去重；也支持直接传作品 ID 或 `--from covers.txt`。
-- 常用选项：`--take 1–50`（默认 6）、`--concurrency 1–6`（默认 3）、`--accept --banner <ID...>`（保留原比例作为背景入池）、`--discard <ID...>`（删除候选并写入 `discarded.txt` 避免后续重复抓）、`--clean`（清理已入池副本）。
-- **换掉某张封面**：删除 `src/assets/covers/<旧ID>.webp`，下载并 `--accept <新ID>`，或者执行 `npm run covers:lock` 自动补配。
+- 执行 `--accept` 前需确保本机 `piclist.service` 正在运行（可通过 `PICLIST_UPLOAD_URL` 覆盖上传接口地址）。
+- 常用选项：`--take 1–50`（默认 6）、`--concurrency 1–6`（默认 3）、`--accept --banner <ID...>`（保留原比例上传为背景图入池）、`--discard <ID...>`（删除候选并写入 `discarded.txt` 避免后续重复抓）、`--clean`（清理已入池副本）。
+- **换掉某张封面**：从 `src/data/media-pool.json` 删除对应 ID，下载并 `--accept <新ID>`，或者执行 `npm run covers:lock` 自动补配。
 - **版权提示**：`src/assets/covers/CREDITS.md` 记录所有插画署名与原链。当前仓库为 public；若转为 private，GitHub Pages 需要 GitHub Pro，Vercel 不受影响。
 
 ---
@@ -202,7 +204,7 @@ frontmatter 填写非空 `series`（如 `series: "网络与远程访问"`）即�
 :::
 
 :::pic[图片说明]
-![alt](../../assets/blog/slug/1.png)
+![alt](https://img.neomelt.net/2026/12/example.webp)
 :::
 
 :::chat{me="Neomelt"}

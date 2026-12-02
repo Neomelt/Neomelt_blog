@@ -2,6 +2,32 @@
 
 记录仓库外部的配置变更（Cloudflare / Vercel / GitHub 仓库设置 / 旧 DNSPod 等）。这些改动不体现在代码 diff 里，统一在这里留痕。
 
+## 2026-12-02 搭建 Cloudflare R2 图床（`img.neomelt.net`）并迁移博客图片
+
+**背景**：博客文章配图、封面池与背景图此前直接存放在仓库 `src/assets/` 下（约 6.6 MB），且正文本地图在 RSS 全文输出里存在 `__ASTRO_IMAGE_` 占位符问题。借助刚迁入 Cloudflare 的 `neomelt.net` 域名，搭建自有 R2 图床兼作博客与 Obsidian 通用外链。
+
+**变更清单（仓库外）**：
+
+| 位置 | 变更 |
+| :--- | :--- |
+| Cloudflare R2 | 新建 Bucket `neomelt-img`（APAC），关闭 `r2.dev` 公开地址；Custom Domain 绑定 `img.neomelt.net`（自动配置 DNS 与 HTTPS） |
+| Cloudflare Cache Rules（`neomelt.net`） | 新增规则 `Cache img.neomelt.net`：`Hostname equals img.neomelt.net` → `Eligible for cache`，Edge TTL 与 Browser TTL 均覆盖为长缓存（`max-age=31536000`），命中边缘缓存不消耗 R2 Class B 读取额度 |
+| Cloudflare R2 API Token | 新建最小权限 Account API Token `piclist-img`（仅 `neomelt-img` 桶的 `Object Read & Write`） |
+| 本机 PicList（Arch + Hyprland） | 安装 `piclist-bin`，配置 AWS S3 对接 R2（`s3ForcePathStyle=true` + 禁用 URL 桶前缀）；图片处理开启 85% 自动转 WebP、移除 EXIF、跳过 `.svg`/`.gif`/`.webp`、自定义命名 `{Y}/{m}/{md5}`；通过 `~/.local/share/applications/piclist.desktop` 与 `~/.config/systemd/user/piclist.service` 注入 `--password-store=gnome-libsecret` 并随 `graphical-session.target` 静默常驻，监听 `36677` 上传接口 |
+
+**仓库内变更**：
+
+- 批量上传全部 41 个本地图片（13 张正文配图 + 26 张封面 + 2 张背景图）至 `https://img.neomelt.net/2026/12/`，删除对应本地二进制文件（保留 `CREDITS.md` 署名）
+- 新增 `src/data/media-pool.json` 维护封面池与背景图 URL；更新 `content.config.ts`、`BaseHead.astro`、`BaseLayout.astro`、`BlogPost.astro`、`site.config.ts`、`Backdrop.astro`、`Banner.astro`、`utils/cover.ts` 兼容远程图床 URL
+- 更新 `scripts/fetch-covers.mjs` 与 `scripts/lock-covers.mjs`：当 `src/data/media-pool.json` 存在时，`--accept` 自动经本机 PicList Server 上传并写入清单与文章 frontmatter
+
+**验证**（2026-12-02）：
+
+- `curl -sD - -o /dev/null https://img.neomelt.net/2026/12/ee650c4ba987a0319e54fb8e468a7767.webp` 返回 `HTTP/2 200`、`content-type: image/webp`、`cache-control: max-age=31536000`、`cf-cache-status: HIT`
+- `npm test` 102/102 通过，`node scripts/lock-covers.mjs --dry-run` 15/15 锁定无漂移，`npm run build` 构建 30 页通过，且 `dist/rss.xml` 零 `__ASTRO_IMAGE_` 残留
+
+---
+
 ## 2026-11-30 ~ 2026-12-01 主站与评论后端域名迁移（`neomelt.cloud` → `neomelt.net`）
 
 **背景**：腾讯云注册的 `neomelt.cloud` 将在一个月后到期，`.cloud` 注册局批发价偏高（续费约 ¥169/年），且无国内 ICP 备案需求。决定趁体量尚小时切换至成本价更低、通用兼容性与 `.com` 持平的 `.net` 后缀。
