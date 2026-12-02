@@ -4,6 +4,18 @@
 
 版本号仅作本文分节标记，本项目不发布到 npm。
 
+## v2.3.2 — 2026-12-02
+
+### Cloudflare R2 图床迁移
+
+- 搭建自有 Cloudflare R2 图床（`img.neomelt.net`，APAC + Cloudflare Cache Rules 1 年强缓存），将原有 41 个本地图片（13 张正文配图、26 张封面与 2 张背景图）全部迁至图床，`src/assets/` 从约 `6.9 MB` 降至 `332 KB`；同时修复了 RSS 全文输出中本地正文图残留 `__ASTRO_IMAGE_` 占位符的问题。
+- 新增 `src/data/media-pool.json` 维护封面与背景图 URL；`BaseHead`、`BlogPost`、`Backdrop`、`Banner`、`content.config.ts` 与 `site.config.ts` 兼容远程图床 URL。
+- `scripts/fetch-covers.mjs` 与 `scripts/lock-covers.mjs` 适配本机 PicList HTTP 上传接口（`127.0.0.1:36677/upload`），入池自动裁切上传并登记至 `media-pool.json`（保留 `CREDITS.md` 署名）。
+
+### 右侧栏技术信息
+
+- 新增 `widget/SiteTech` 侧栏模块并挂载到右侧栏底部（完整支持中英文切换），展示驱动框架（Astro）、部署平台（Vercel / 冷备自动切 GitHub Pages）、图片存储（Cloudflare R2）与评论系统（Waline）。
+
 ## v2.3.1 — 2026-12-01
 
 ### 域名与部署迁移

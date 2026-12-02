@@ -4,6 +4,7 @@
 
 - **主站**：https://www.neomelt.net （Vercel）
 - **冷备**：https://neomelt.github.io/Neomelt_blog/ （GitHub Pages）
+- **图床**：https://img.neomelt.net （Cloudflare R2 + 边缘缓存）
 - **文档入口**：日常维护见 [docs/operations.md](docs/operations.md)，版本变更见 [CHANGELOG.md](CHANGELOG.md)，仓库外配置变更（Cloudflare / Vercel / GitHub 设置等）记在 [docs/ops-log.md](docs/ops-log.md)。
 
 ## 架构概览
@@ -14,7 +15,7 @@
 
 站点采用构建期 `registry + slots` 装配（非运行时插件）：
 
-- `src/blocks/` 只实现组件功能（当前 `registry.ts` 登记 15 个可放区域的 block）
+- `src/blocks/` 只实现组件功能（当前 `registry.ts` 登记 16 个可放区域的 block）
 - `src/skins/` 只声明 CSS token（当前仅保留 `minimal` 皮肤，契约支持扩展）
 - `src/arrangements/` 只声明文章列表的 5 种排版规则（默认 `list`）
 - `src/site.config.ts` 负责把 block、皮肤与排版装配到页面区域
@@ -35,11 +36,11 @@
 ├── scripts/                 # 发文、封面抓取、友链体检与 frontmatter 补齐脚本
 ├── src/
 │   ├── arrangements/        # 5 种文章列表排版 CSS 与登记表
-│   ├── assets/              # 走 Astro 图片管线的资源（banner / blog / covers）
+│   ├── assets/              # 站点级小图（avatar / cover-og）与封面/背景署名 CREDITS.md
 │   ├── blocks/              # 按接口形状分目录的组件库与 registry.ts
 │   ├── components/          # 非 block 体系组件（BaseHead、SearchModal、Region）
 │   ├── content/blog/        # 博客 Markdown / MDX 正文
-│   ├── data/                # 友链、本地歌单、阅读设置定义
+│   ├── data/                # 友链、R2 封面/背景清单（media-pool.json）、歌单与阅读设置
 │   ├── i18n/                # 中英文 UI 字典（打包为共享 ES Module）
 │   ├── layouts/             # BaseLayout / BlogPost / PolicyPage
 │   ├── pages/               # 路由页面与 api/search.json、rss.xml 等端点
@@ -77,7 +78,7 @@
 
 ## 内容约定速查
 
-- **文章与插图**：正文放 `src/content/blog/`；插图放 `src/assets/blog/<slug>/`，在 Markdown 中用相对路径引用以走 Astro 图片管线（压缩为带 hash 的 WebP）。仅字体、音频、第三方脚本等需要固定 URL 的文件放 `public/`。
+- **文章与插图**：正文放 `src/content/blog/`；正文配图、封面池与背景图统一托管在 Cloudflare R2 图床 `https://img.neomelt.net/`（通过本机 PicList 自动转 85% WebP、去 EXIF 并按 `{Y}/{m}/{md5}` 归档，封面与背景索引见 `src/data/media-pool.json`）。仅头像、字体、音频等需要固定同源 URL 的小文件放 `public/`。
 - **随笔与隐藏**：frontmatter 加 `type: story` 切换为居中标题与首行缩进版式；加 `hidden: true` 可隐藏文章且不生成公开页。
 - **正文扩展**：支持 GitHub Alert、`remark-directive` 组件（折叠、时间线、标签页、论文引用等）、Mermaid 图表，以及 `@[video](...)` / `@[youtube](...)` / `@[bilibili](...)` 视频嵌入。详细写法见 [docs/operations.md](docs/operations.md#写文章时能用的)。
 - **Telegram 日常页 & 本地音乐库**：`/log` 通过 `src/site.config.ts` 的 `telegramLog` 配置（详见 [plugins/telegram-log/README.md](plugins/telegram-log/README.md)）；音乐播放器 `widget/MusicPlayer` 按需挂入侧栏区域即可启用，歌单见 `src/data/playlist.ts`（详见 [docs/operations.md](docs/operations.md#本地音乐库)）。
