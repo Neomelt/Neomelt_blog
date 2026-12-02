@@ -341,15 +341,46 @@ window.addEventListener("resize", () => {
 });
 document.addEventListener("astro:after-swap", close);
 
+/* ---------- collapsible pictures ---------- */
+
+function syncCollapsiblePicText(figure: HTMLElement) {
+  const isCollapsed = figure.classList.contains("is-collapsed");
+  const toggle = figure.querySelector<HTMLButtonElement>(".md-pic-toggle");
+  const state = figure.querySelector<HTMLElement>(".md-pic-state");
+  if (toggle) toggle.setAttribute("aria-expanded", String(!isCollapsed));
+  if (state) state.textContent = t(isCollapsed ? "pic.expand" : "pic.collapse");
+}
+
+function enhanceCollapsiblePics() {
+  document
+    .querySelectorAll<HTMLElement>(".md-pic[data-pic-collapsible]")
+    .forEach((figure) => {
+      syncCollapsiblePicText(figure);
+      if (figure.dataset.picBound === "true") return;
+      figure.dataset.picBound = "true";
+      const toggle = figure.querySelector<HTMLButtonElement>(".md-pic-toggle");
+      toggle?.addEventListener("click", () => {
+        figure.classList.toggle("is-collapsed");
+        syncCollapsiblePicText(figure);
+      });
+    });
+}
+
 /* ---------- wiring ---------- */
 
 // Each step skips work it has already done, so running on both the first
 // load and astro:page-load (which can fire before this module) is safe.
 function init() {
   enhanceTabs();
+  enhanceCollapsiblePics();
   bindBibRefs();
   void drawMermaid();
 }
 
 init();
 document.addEventListener("astro:page-load", init);
+document.addEventListener("site:locale-change", () => {
+  document
+    .querySelectorAll<HTMLElement>(".md-pic[data-pic-collapsible]")
+    .forEach(syncCollapsiblePicText);
+});

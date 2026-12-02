@@ -271,10 +271,76 @@ const renderers: Record<string, Renderer> = {
     const caption =
       label ??
       (attr(node, "caption") ? [text(attr(node, "caption")!)] : undefined);
-    return part("figure", { className: ["md-pic"] }, [
-      ...node.children,
-      ...(caption ? [part("figcaption", {}, caption)] : []),
+    const collapsible = has(node, "collapse") || has(node, "fold");
+    if (!collapsible) {
+      return part("figure", { className: ["md-pic"] }, [
+        ...node.children,
+        ...(caption ? [part("figcaption", {}, caption)] : []),
+      ]);
+    }
+    const isOpen = has(node, "open");
+    const chevron: Element = {
+      type: "element",
+      tagName: "svg",
+      properties: {
+        className: ["md-pic-chevron"],
+        xmlns: "http://www.w3.org/2000/svg",
+        width: 15,
+        height: 15,
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth: 2.2,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        ariaHidden: "true",
+      },
+      children: [
+        {
+          type: "element",
+          tagName: "polyline",
+          properties: { points: "6 9 12 15 18 9" },
+          children: [],
+        },
+      ],
+    };
+    const labelNode = part("span", { className: ["md-pic-label"] }, [
+      text("Picture"),
     ]);
+    const stateNode = part("span", { className: ["md-pic-state"] }, [
+      text(isOpen ? "收起" : "展开"),
+    ]);
+    const toggle = part(
+      "button",
+      {
+        type: "button",
+        className: ["md-pic-toggle"],
+        ariaExpanded: String(isOpen),
+      },
+      [
+        part("span", { className: ["md-pic-icon"], ariaHidden: "true" }, [], [
+          chevron,
+        ]),
+        labelNode,
+        stateNode,
+      ],
+    );
+    return part(
+      "figure",
+      {
+        className: isOpen
+          ? ["md-pic", "is-collapsible"]
+          : ["md-pic", "is-collapsible", "is-collapsed"],
+        dataPicCollapsible: "true",
+      },
+      [
+        part("div", { className: ["md-pic-header"] }, [toggle]),
+        part("div", { className: ["md-pic-body"] }, [
+          ...node.children,
+          ...(caption ? [part("figcaption", {}, caption)] : []),
+        ]),
+      ],
+    );
   },
 
   chat(node) {

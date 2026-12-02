@@ -119,6 +119,33 @@ describe("remark-components", () => {
     );
   });
 
+  it("keeps plain pic inline and supports collapsible pics", async () => {
+    const plain = await render(
+      ":::pic[普通配图]\n![alt](https://img.neomelt.net/a.webp)\n:::",
+    );
+    expect(plain).toContain('<figure class="md-pic">');
+    expect(plain).not.toContain("is-collapsible");
+    expect(plain).toContain("<figcaption>普通配图</figcaption>");
+
+    const collapsed = await render(
+      ":::pic[手机长截图]{collapse}\n![alt](https://img.neomelt.net/b.webp)\n:::",
+    );
+    expect(collapsed).toContain(
+      '<figure class="md-pic is-collapsible is-collapsed" data-pic-collapsible="true">',
+    );
+    expect(collapsed).toContain('aria-expanded="false"');
+    expect(collapsed).toContain('<span class="md-pic-label">Picture</span>');
+    expect(collapsed).toContain('<div class="md-pic-body">');
+    expect(collapsed).toContain("<figcaption>手机长截图</figcaption>");
+
+    const opened = await render(
+      ":::pic[默认展开]{collapse open}\n![alt](https://img.neomelt.net/c.webp)\n:::",
+    );
+    expect(opened).toContain('<figure class="md-pic is-collapsible"');
+    expect(opened).not.toContain("is-collapsed");
+    expect(opened).toContain('aria-expanded="true"');
+  });
+
   it("gives back unknown directives as written", async () => {
     expect(await render("比分 3:2，链接 a:b，还有 :unknown[文字]{x=1}")).toBe(
       "<p>比分 3:2，链接 a:b，还有 :unknown[文字]{x=1}</p>",

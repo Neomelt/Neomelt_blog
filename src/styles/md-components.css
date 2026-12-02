@@ -310,6 +310,100 @@
   line-height: 1.5;
 }
 
+.prose .md-pic.is-collapsible {
+  margin: 1.5rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.prose .md-pic.is-collapsible .md-pic-header {
+  margin: 0;
+}
+
+.prose .md-pic.is-collapsible .md-pic-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.prose .md-pic.is-collapsible .md-pic-toggle:hover {
+  background: rgba(var(--ink-rgb), 0.04);
+}
+
+.prose .md-pic.is-collapsible .md-pic-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.prose .md-pic.is-collapsible .md-pic-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.prose .md-pic.is-collapsible .md-pic-chevron {
+  transition: transform 180ms ease;
+}
+
+.prose .md-pic.is-collapsible:not(.is-collapsed) .md-pic-chevron {
+  transform: rotate(180deg);
+}
+
+.prose .md-pic.is-collapsible .md-pic-label {
+  flex: 1;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose .md-pic.is-collapsible .md-pic-state {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.prose .md-pic.is-collapsible .md-pic-body {
+  padding: 0.9rem 1rem 1rem;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.prose .md-pic.is-collapsible.is-collapsed .md-pic-body {
+  display: none;
+}
+
+.prose .md-pic.is-collapsible .md-pic-body img {
+  display: block;
+  margin: 0;
+}
+
+.prose .md-pic.is-collapsible .md-pic-body figcaption {
+  margin-top: 0.6rem;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose .md-pic.is-collapsible .md-pic-chevron,
+  .prose .md-pic.is-collapsible .md-pic-toggle {
+    transition: none;
+  }
+}
+
 /* ---------- chat ---------- */
 .prose .md-chat {
   margin: 1.5rem 0;

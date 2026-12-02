@@ -114,6 +114,9 @@ export const UI_TRANSLATIONS = {
     "code.expand": "展开代码块",
     "code.collapse": "折叠代码块",
 
+    "pic.expand": "展开",
+    "pic.collapse": "收起",
+
     "bibref.copy": "复制",
     "bibref.copied": "已复制",
 
@@ -423,6 +426,9 @@ export const UI_TRANSLATIONS = {
     "code.copy": "Copy code",
     "code.expand": "Expand code block",
     "code.collapse": "Collapse code block",
+
+    "pic.expand": "Expand",
+    "pic.collapse": "Collapse",
 
     "bibref.copy": "Copy",
     "bibref.copied": "Copied",
