@@ -92,11 +92,13 @@ const primaryHostname = canonicalURL.hostname;
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/jpeg" href={withBase("/head.jpg")} />
 
-<!-- Fonts: preconnect + async (non-render-blocking) load of LXGW WenKai.
-     Until it arrives, the CSS font stack falls back to system fonts so the
-     page paints immediately, then swaps in the web font. -->
+<!-- Fonts:
+     - Inter + Noto Serif SC (loli.net Google Fonts mirror, unicode-range
+       chunked woff2) for crisp sans UI and editorial serif headings.
+     - LXGW WenKai (async from jsDelivr) reserved for long-form prose and
+       marginalia, never blocking first paint. -->
 {
-  /* Why the two tables are named rather than the package's style.css: all
+  /* Why the two LXGW tables are named rather than the package's style.css: all
      that file does is @import six face tables, and this site can reach two
      of them. --font-mono is JetBrains Mono, so the three Mono tables were
      never going to apply, and nothing declares font-weight 300, so neither
@@ -109,6 +111,12 @@ const primaryHostname = canonicalURL.hostname;
      This comment is a JSX one, not an HTML one: the block above ships to
      every page, and a paragraph of rationale is not worth 29 copies. */
 }
+<link rel="preconnect" href="https://fonts.loli.net" crossorigin />
+<link rel="preconnect" href="https://gstatic.loli.net" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.loli.net/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap"
+/>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link
   rel="stylesheet"

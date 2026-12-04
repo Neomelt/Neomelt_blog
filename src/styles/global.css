@@ -147,7 +147,7 @@ p {
 .prose {
   max-width: var(--prose-width);
   color: var(--text);
-  font-family: var(--font-serif);
+  font-family: var(--font-prose);
   font-size: var(--prose-font-size);
   font-weight: var(--prose-font-weight);
   line-height: var(--prose-line-height);
@@ -160,6 +160,7 @@ p {
 .prose h2,
 .prose h3,
 .prose h4 {
+  font-family: var(--font-serif);
   margin-top: 2.5rem;
   margin-bottom: 0.9rem;
   font-weight: 600;

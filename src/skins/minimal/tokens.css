@@ -77,13 +77,18 @@
 
   /* Typography */
   --font-sans:
-    "LXGW WenKai", "Noto Serif SC", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --font-serif:
+    "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia,
+    serif;
+  --font-prose:
     "LXGW WenKai", "Noto Serif SC", "Source Han Serif SC", "Songti SC",
-    "STSong", serif;
-  --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
-  --ui-font-weight: 500;
+    "PingFang SC", serif;
+  --font-mono:
+    "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace,
+    SFMono-Regular, monospace;
+  --ui-font-weight: 400;
   --prose-width: 82ch;
   --prose-font-size: 1.12rem;
   --prose-font-weight: 400;
