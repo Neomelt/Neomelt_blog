@@ -260,6 +260,8 @@ export const UI_TRANSLATIONS = {
     "log.missingMedia": "有图片没能加载，去 Telegram 看原帖",
     "log.unsupported": "这条带有网页显示不了的内容，去 Telegram 看原帖",
     "log.older": "更早的记录在 Telegram 频道里",
+    "log.like": "点赞",
+    "log.comment": "评论",
 
     "friends.metaTitle": "友链",
     "friends.metaDescription": "友情链接与互链申请",
@@ -581,6 +583,8 @@ export const UI_TRANSLATIONS = {
     "log.unsupported":
       "This post has content the page cannot show; see it on Telegram",
     "log.older": "Older entries are on the Telegram channel",
+    "log.like": "Like",
+    "log.comment": "Comment",
 
     "friends.metaTitle": "Friends",
     "friends.metaDescription": "Friend links and exchange requests",

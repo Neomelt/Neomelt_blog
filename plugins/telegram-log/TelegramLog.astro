@@ -58,6 +58,8 @@ const defaultLabels = {
   missingMedia: "有图片没能加载，去 Telegram 看原帖",
   unsupported: "这条带有网页显示不了的内容，去 Telegram 看原帖",
   older: "更早的记录在 Telegram 频道里",
+  like: "点赞",
+  comment: "评论",
 };
 type Labels = typeof defaultLabels;
 
@@ -72,6 +74,16 @@ export interface Props {
   labels?: Partial<Labels>;
   /** Optional data-i18n keys, for sites that swap UI text client-side. */
   labelKeys?: Partial<Record<keyof Labels, string>>;
+  /** Optional Waline backend URL for per-entry likes and expandable comments. */
+  walineServerUrl?: string;
+  /** Path prefix for per-entry Waline threads (defaults to "/log"). */
+  walinePathPrefix?: string;
+  /** Stylesheet URL for Waline client UI. */
+  walineCssHref?: string;
+  /** Ordered UMD script URLs for Waline client. */
+  walineScriptUrls?: string[];
+  /** Whether to show the "older entries on Telegram" footer link (default true). */
+  showOlderLink?: boolean;
 }
 
 const {
@@ -81,8 +93,16 @@ const {
   maxWidth = 760,
   labels: labelOverrides = {},
   labelKeys = {},
+  walineServerUrl = "",
+  walinePathPrefix = "/log",
+  walineCssHref = "",
+  walineScriptUrls = [],
+  showOlderLink = true,
 } = Astro.props;
 const labels: Labels = { ...defaultLabels, ...labelOverrides };
+const hasWaline = Boolean(walineServerUrl.trim());
+const cleanPathPrefix = walinePathPrefix.replace(/\/+$/, "") || "/log";
+const walineScriptsJson = JSON.stringify(walineScriptUrls);
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const media = (path: string) =>
@@ -116,10 +136,19 @@ const sorted = [...posts].sort(
 const ch = channel?.data;
 ---
 
-<section class="tlog">
+<section
+  class="tlog"
+  data-waline-server={hasWaline ? walineServerUrl : undefined}
+  data-waline-css={hasWaline ? walineCssHref : undefined}
+  data-waline-scripts={hasWaline ? walineScriptsJson : undefined}
+>
   <ol class="tlog-list">
     {
-      sorted.map(({ id, data: post }) => (
+      sorted.map(({ id, data: post }) => {
+        const entryPath = `${cleanPathPrefix}/${id}`;
+        const showFooter =
+          hasWaline || post.reactions.length > 0 || Boolean(post.views);
+        return (
         <li class="tlog-item" id={`log-${id}`}>
           <article class="tlog-card">
             <header class="tlog-meta">
@@ -264,15 +293,65 @@ const ch = channel?.data;
               </p>
             )}
 
-            {(post.reactions.length > 0 || post.views) && (
+            {showFooter && (
               <footer class="tlog-foot">
-                <span class="tlog-reactions">
-                  {post.reactions.map((r) => (
-                    <span class="tlog-reaction">
-                      {r.emoji} {r.count}
-                    </span>
-                  ))}
-                </span>
+                {hasWaline && (
+                  <div class="tlog-actions">
+                    <button
+                      type="button"
+                      class="tlog-action tlog-like-btn"
+                      data-log-like-path={entryPath}
+                      aria-pressed="false"
+                      aria-label={labels.like}
+                      title={labels.like}
+                    >
+                      <svg
+                        class="tlog-action-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 20.4s-7.2-4.6-9.4-8.8C1 8.5 2.7 5 6.3 5c2.1 0 3.7 1.2 4.7 2.6C12 6.2 13.6 5 15.7 5c3.6 0 5.3 3.5 3.7 6.6-2.2 4.2-7.4 8.8-7.4 8.8Z" />
+                      </svg>
+                      <span class="tlog-action-count" data-log-like-count>
+                        0
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="tlog-action tlog-comment-btn"
+                      data-log-comment-path={entryPath}
+                      aria-expanded="false"
+                      aria-label={labels.comment}
+                      title={labels.comment}
+                    >
+                      <svg
+                        class="tlog-action-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16h-5.6L7 19.6V16H7a2.5 2.5 0 0 1-2.5-2.5v-7Z" />
+                      </svg>
+                      <span
+                        class="tlog-action-count waline-comment-count"
+                        data-path={entryPath}
+                      >
+                        0
+                      </span>
+                    </button>
+                  </div>
+                )}
+
+                {post.reactions.length > 0 && (
+                  <span class="tlog-reactions">
+                    {post.reactions.map((r) => (
+                      <span class="tlog-reaction">
+                        {r.emoji} {r.count}
+                      </span>
+                    ))}
+                  </span>
+                )}
+
                 {post.views && (
                   <span class="tlog-views">
                     {post.views}{" "}
@@ -281,14 +360,23 @@ const ch = channel?.data;
                 )}
               </footer>
             )}
+
+            {hasWaline && (
+              <div
+                class="tlog-comment-drawer"
+                data-log-comment-drawer={entryPath}
+                hidden
+              />
+            )}
           </article>
         </li>
-      ))
+        );
+      })
     }
   </ol>
 
   {
-    ch && (
+    showOlderLink && ch && (
       <p class="tlog-older">
         <a
           href={`https://t.me/s/${ch.username}`}
@@ -365,13 +453,285 @@ const ch = channel?.data;
     else startRelativeTimeUpdates();
   }
 
+  const TLOG_LIKES_KEY = "tlog:likes:v1";
+  const WALINE_EMOJI_URLS = [
+    "https://cdn.jsdelivr.net/npm/@waline/emojis@1.4.0/bmoji",
+    "https://cdn.jsdelivr.net/npm/@waline/emojis@1.4.0/bilibili",
+  ];
+
+  type WalineInstance = { destroy?: () => void } | void;
+  type WalineGlobal = {
+    init: (options: Record<string, unknown>) => WalineInstance;
+  };
+
+  let activeDrawer: HTMLElement | null = null;
+  let activeCommentBtn: HTMLButtonElement | null = null;
+  let activeWaline: WalineInstance = undefined;
+  let walineLoadPromise: Promise<WalineGlobal> | null = null;
+
+  function readLikedPaths(): Set<string> {
+    try {
+      const raw = localStorage.getItem(TLOG_LIKES_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function writeLikedPaths(set: Set<string>) {
+    try {
+      localStorage.setItem(TLOG_LIKES_KEY, JSON.stringify([...set]));
+    } catch {
+      // Ignore storage errors (private mode, etc.).
+    }
+  }
+
+  function extractReactionCount(entry: unknown): number | null {
+    if (typeof entry === "number") return entry;
+    if (entry && typeof entry === "object" && "reaction0" in entry) {
+      const v = (entry as { reaction0?: unknown }).reaction0;
+      return typeof v === "number" ? v : null;
+    }
+    return null;
+  }
+
+  function ensureWalineStyle(href: string) {
+    if (!href || document.querySelector("link[data-waline-style]")) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.walineStyle = "true";
+    document.head.appendChild(link);
+  }
+
+  function loadWaline(urls: string[]): Promise<WalineGlobal> {
+    const win = window as unknown as {
+      Waline?: WalineGlobal;
+      __walineLoadClient?: () => Promise<WalineGlobal>;
+    };
+    if (win.Waline && typeof win.Waline.init === "function") {
+      return Promise.resolve(win.Waline);
+    }
+    if (typeof win.__walineLoadClient === "function") {
+      return win.__walineLoadClient();
+    }
+    if (walineLoadPromise) return walineLoadPromise;
+
+    walineLoadPromise = new Promise<WalineGlobal>((resolve, reject) => {
+      const tryIndex = (idx: number) => {
+        const src = urls[idx];
+        if (!src) {
+          walineLoadPromise = null;
+          reject(new Error("Failed to load Waline client script"));
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.onload = () => {
+          if (win.Waline && typeof win.Waline.init === "function") {
+            resolve(win.Waline);
+          } else {
+            tryIndex(idx + 1);
+          }
+        };
+        script.onerror = () => tryIndex(idx + 1);
+        document.head.appendChild(script);
+      };
+      tryIndex(0);
+    });
+    return walineLoadPromise;
+  }
+
+  function closeActiveCommentDrawer() {
+    if (activeWaline && typeof activeWaline.destroy === "function") {
+      activeWaline.destroy();
+    }
+    activeWaline = undefined;
+    if (activeDrawer) {
+      activeDrawer.hidden = true;
+      activeDrawer.innerHTML = "";
+      activeDrawer = null;
+    }
+    if (activeCommentBtn) {
+      activeCommentBtn.setAttribute("aria-expanded", "false");
+      activeCommentBtn.classList.remove("is-open");
+      activeCommentBtn = null;
+    }
+  }
+
+  function setupInteractions() {
+    closeActiveCommentDrawer();
+
+    const root = document.querySelector<HTMLElement>(".tlog[data-waline-server]");
+    const rawServer = root?.dataset.walineServer?.trim();
+    if (!root || !rawServer) return;
+
+    const apiBase = `${rawServer.replace(/\/+$/, "")}/api/`;
+    const cssHref = root.dataset.walineCss || "";
+    let scriptUrls: string[] = [];
+    try {
+      scriptUrls = JSON.parse(root.dataset.walineScripts || "[]");
+    } catch {
+      scriptUrls = [];
+    }
+    const lang =
+      localStorage.getItem("site-locale") === "en" ? "en-US" : "zh-CN";
+
+    // 1. Restore local liked state & batch-fetch reaction0 counts
+    const likeBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>(".tlog-like-btn[data-log-like-path]"),
+    );
+    const likedSet = readLikedPaths();
+    for (const btn of likeBtns) {
+      const path = btn.dataset.logLikePath || "";
+      const liked = likedSet.has(path);
+      btn.classList.toggle("is-liked", liked);
+      btn.setAttribute("aria-pressed", String(liked));
+    }
+
+    if (likeBtns.length > 0) {
+      const paths = likeBtns.map((b) => b.dataset.logLikePath || "");
+      fetch(
+        `${apiBase}article?path=${encodeURIComponent(paths.join(","))}&type=reaction0&lang=${encodeURIComponent(lang)}`,
+      )
+        .then((r) => (r.ok ? r.json() : null))
+        .then((payload) => {
+          const data = payload?.data ?? payload;
+          const list = Array.isArray(data) ? data : [data];
+          likeBtns.forEach((btn, idx) => {
+            const count = extractReactionCount(list[idx]);
+            const countEl = btn.querySelector<HTMLElement>("[data-log-like-count]");
+            if (count !== null && countEl) countEl.textContent = String(count);
+          });
+        })
+        .catch(() => {});
+    }
+
+    if (root.dataset.tlogInteractionsBound === "true") return;
+    root.dataset.tlogInteractionsBound = "true";
+
+    // 2. Delegate clicks for like buttons & expandable comment drawers
+    root.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement | null;
+      const likeBtn = target?.closest<HTMLButtonElement>(".tlog-like-btn[data-log-like-path]");
+      if (likeBtn) {
+        const path = likeBtn.dataset.logLikePath || "";
+        if (!path || likeBtn.dataset.busy === "1") return;
+        likeBtn.dataset.busy = "1";
+
+        const countEl = likeBtn.querySelector<HTMLElement>("[data-log-like-count]");
+        const currentCount = Number.parseInt(countEl?.textContent || "0", 10) || 0;
+        const set = readLikedPaths();
+        const nextLiked = !set.has(path);
+        const nextCount = Math.max(0, currentCount + (nextLiked ? 1 : -1));
+
+        if (nextLiked) set.add(path);
+        else set.delete(path);
+        writeLikedPaths(set);
+
+        likeBtn.classList.toggle("is-liked", nextLiked);
+        likeBtn.setAttribute("aria-pressed", String(nextLiked));
+        if (countEl) countEl.textContent = String(nextCount);
+
+        fetch(`${apiBase}article?lang=${encodeURIComponent(lang)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            path,
+            type: "reaction0",
+            action: nextLiked ? "inc" : "desc",
+          }),
+        })
+          .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+          .then((payload) => {
+            const data = payload?.data ?? payload;
+            const item = Array.isArray(data) ? data[0] : data;
+            const serverCount = extractReactionCount(item);
+            if (serverCount !== null && countEl) {
+              countEl.textContent = String(serverCount);
+            }
+          })
+          .catch(() => {
+            // Revert optimistic update on failure
+            const revertSet = readLikedPaths();
+            if (nextLiked) revertSet.delete(path);
+            else revertSet.add(path);
+            writeLikedPaths(revertSet);
+            likeBtn.classList.toggle("is-liked", !nextLiked);
+            likeBtn.setAttribute("aria-pressed", String(!nextLiked));
+            if (countEl) countEl.textContent = String(currentCount);
+          })
+          .finally(() => {
+            delete likeBtn.dataset.busy;
+          });
+        return;
+      }
+
+      const commentBtn = target?.closest<HTMLButtonElement>(
+        ".tlog-comment-btn[data-log-comment-path]",
+      );
+      if (commentBtn) {
+        const path = commentBtn.dataset.logCommentPath || "";
+        const card = commentBtn.closest<HTMLElement>(".tlog-card");
+        const drawer = card?.querySelector<HTMLElement>("[data-log-comment-drawer]");
+        if (!path || !drawer) return;
+
+        if (activeDrawer === drawer) {
+          closeActiveCommentDrawer();
+          return;
+        }
+
+        closeActiveCommentDrawer();
+        activeDrawer = drawer;
+        activeCommentBtn = commentBtn;
+        commentBtn.setAttribute("aria-expanded", "true");
+        commentBtn.classList.add("is-open");
+        drawer.hidden = false;
+        drawer.innerHTML = `<div class="tlog-comment-mount"></div>`;
+        const mount = drawer.querySelector<HTMLElement>(".tlog-comment-mount");
+        if (!mount) return;
+
+        ensureWalineStyle(cssHref);
+        const currentLang =
+          localStorage.getItem("site-locale") === "en" ? "en-US" : "zh-CN";
+
+        loadWaline(scriptUrls)
+          .then((waline) => {
+            if (activeDrawer !== drawer || !document.contains(mount)) return;
+            activeWaline = waline.init({
+              el: mount,
+              serverURL: rawServer,
+              path,
+              lang: currentLang,
+              dark: "html.dark",
+              emoji: WALINE_EMOJI_URLS,
+              pageSize: 5,
+              pageview: false,
+              comment: true,
+              meta: ["nick", "mail", "link"],
+              requiredMeta: ["nick", "mail"],
+            });
+          })
+          .catch(() => {
+            if (activeDrawer !== drawer) return;
+            drawer.innerHTML = `<p class="tlog-comment-error">评论组件加载失败，请稍后重试。</p>`;
+          });
+      }
+    });
+  }
+
   setupSpoilers();
   refreshRelativeTimes();
+  setupInteractions();
   document.addEventListener("visibilitychange", refreshRelativeTimes);
   document.addEventListener("site:locale-change", relativize);
+  document.addEventListener("astro:before-swap", closeActiveCommentDrawer);
   document.addEventListener("astro:page-load", () => {
     setupSpoilers();
     refreshRelativeTimes();
+    setupInteractions();
   });
 </script>
 
@@ -405,26 +765,35 @@ const ch = channel?.data;
 
   .tlog-item {
     position: relative;
-    margin: 0 0 2rem;
+    margin: 0 0 1.25rem;
   }
 
   .tlog-item::before {
     content: "";
     position: absolute;
-    top: 1.15rem;
+    top: 1.35rem;
     left: calc(-1.5rem + 0.35rem - 4px);
     width: 10px;
     height: 10px;
-    border: 2px solid var(--tlog-card);
+    border: 2px solid var(--bg, #fff);
     border-radius: 50%;
     background: var(--tlog-accent);
   }
 
   .tlog-card {
-    padding: 0.25rem 0 0.5rem;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
+    padding: 1.05rem 1.25rem;
+    border: 1px solid var(--tlog-border);
+    border-radius: var(--tlog-radius);
+    background: color-mix(in srgb, var(--tlog-card) 48%, transparent);
+    transition: border-color var(--transition, 180ms ease);
+  }
+
+  .tlog-card:hover {
+    border-color: color-mix(
+      in srgb,
+      var(--tlog-accent) 32%,
+      var(--tlog-border)
+    );
   }
 
   .tlog-meta {
@@ -644,10 +1013,103 @@ const ch = channel?.data;
   .tlog-foot {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.6rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.85rem;
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid
+      color-mix(in srgb, var(--tlog-border) 65%, transparent);
     color: var(--tlog-muted);
-    font-size: 0.8rem;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tlog-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .tlog-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.24rem 0.55rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm, 3px);
+    background: transparent;
+    color: var(--tlog-muted);
+    font: inherit;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      color var(--transition, 180ms ease),
+      border-color var(--transition, 180ms ease),
+      background-color var(--transition, 180ms ease);
+  }
+
+  .tlog-action:hover {
+    color: var(--text, inherit);
+    border-color: var(--tlog-border);
+    background: var(--bg, transparent);
+  }
+
+  .tlog-action-icon {
+    width: 0.95rem;
+    height: 0.95rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tlog-like-btn.is-liked {
+    --tlog-like: var(--callout-caution, #e11d48);
+    color: var(--tlog-like);
+    border-color: color-mix(in srgb, var(--tlog-like) 35%, transparent);
+    background: color-mix(in srgb, var(--tlog-like) 10%, transparent);
+  }
+
+  .tlog-like-btn.is-liked .tlog-action-icon {
+    fill: currentColor;
+  }
+
+  .tlog-comment-btn.is-open {
+    color: var(--tlog-accent);
+    border-color: color-mix(in srgb, var(--tlog-accent) 35%, transparent);
+    background: color-mix(in srgb, var(--tlog-accent) 8%, transparent);
+  }
+
+  .tlog-comment-drawer {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed var(--tlog-border);
+  }
+
+  .tlog-comment-drawer[hidden] {
+    display: none;
+  }
+
+  .tlog-comment-drawer :global(.wl-editor),
+  .tlog-comment-drawer :global(.wl-panel),
+  .tlog-comment-drawer :global(.wl-card),
+  .tlog-comment-drawer :global(.wl-empty) {
+    background: var(--bg);
+    border-color: var(--tlog-border);
+  }
+
+  .tlog-comment-drawer :global(.wl-textarea),
+  .tlog-comment-drawer :global(.wl-input),
+  .tlog-comment-drawer :global(.wl-count) {
+    color: var(--text);
+  }
+
+  .tlog-comment-error {
+    margin: 0;
+    color: var(--tlog-muted);
+    font-size: 0.84rem;
   }
 
   .tlog-reactions {
@@ -683,6 +1145,10 @@ const ch = channel?.data;
 
     .tlog-item::before {
       left: calc(-1.1rem + 0.35rem - 4px);
+    }
+
+    .tlog-card {
+      padding: 0.9rem 1rem;
     }
   }
 </style>

@@ -4,18 +4,32 @@ import TelegramLog from "../../plugins/telegram-log/TelegramLog.astro";
 import { SITE_TITLE } from "../consts";
 import { getDefaultUiText, type UiTranslationKey } from "../i18n/ui";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Comments from "../blocks/view/Comments.astro";
 import EmptyState from "../blocks/view/EmptyState.astro";
+import Pagination from "../blocks/view/Pagination.astro";
 import { telegramLog } from "../site.config";
+import { paginate } from "../utils/pagination";
 import { TELEGRAM_LOG_ENABLED } from "../utils/telegram-log";
 import { withBase } from "../utils/url";
 import { normalizeWalinePath } from "../utils/waline";
+import { WALINE_CLIENT_SCRIPT_URLS } from "../utils/waline-loader";
+
+const LOG_PAGE_SIZE = 10;
 
 // Skip the queries while the feature is off: Astro warns about empty
 // collections, and there is nothing to ask for anyway.
-const posts = TELEGRAM_LOG_ENABLED ? await getCollection("log") : [];
+const allPosts = TELEGRAM_LOG_ENABLED ? await getCollection("log") : [];
+const sortedPosts = [...allPosts].sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const { items: paginatedPosts, pagination } = paginate(
+  sortedPosts,
+  1,
+  LOG_PAGE_SIZE,
+);
 const [channel] = TELEGRAM_LOG_ENABLED ? await getCollection("logChannel") : [];
 const walinePath = normalizeWalinePath("/log");
+const walineServerUrl = (import.meta.env.PUBLIC_WALINE_SERVER_URL ?? "").trim();
+const walineCssHref = withBase("/vendor/waline.css");
 
 // The component ships Chinese defaults; hand it the site's own strings plus
 // their keys so the language toggle can swap them like everything else.
@@ -30,6 +44,8 @@ const labelKeys = {
   missingMedia: "log.missingMedia",
   unsupported: "log.unsupported",
   older: "log.older",
+  like: "log.like",
+  comment: "log.comment",
 } satisfies Record<string, UiTranslationKey>;
 const labels = Object.fromEntries(
   Object.entries(labelKeys).map(([name, key]) => [name, getDefaultUiText(key)]),
@@ -71,20 +87,31 @@ const labels = Object.fromEntries(
       </header>
 
       {
-        posts.length > 0 ? (
+        paginatedPosts.length > 0 ? (
           <TelegramLog
-            posts={posts}
+            posts={paginatedPosts}
             channel={channel}
             timeZone={telegramLog.timeZone}
             labels={labels}
             labelKeys={labelKeys}
+            walineServerUrl={walineServerUrl}
+            walinePathPrefix={walinePath}
+            walineCssHref={walineCssHref}
+            walineScriptUrls={WALINE_CLIENT_SCRIPT_URLS}
+            showOlderLink={!pagination.hasNext}
           />
         ) : (
           <EmptyState messageKey="log.empty" variant="boxed" />
         )
       }
 
-      <Comments path={walinePath} />
+      {
+        pagination.totalPages > 1 && (
+          <Pagination pagination={pagination} basePath="/log" />
+        )
+      }
+
+      <span class="waline-pageview-update" data-path={walinePath} hidden />
     </div>
   </main>
 </BaseLayout>

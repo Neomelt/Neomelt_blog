@@ -1,0 +1,134 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import TelegramLog from "../../../../plugins/telegram-log/TelegramLog.astro";
+import { SITE_TITLE } from "../../../consts";
+import { getDefaultUiText, type UiTranslationKey } from "../../../i18n/ui";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Pagination from "../../../blocks/view/Pagination.astro";
+import { telegramLog } from "../../../site.config";
+import { paginate } from "../../../utils/pagination";
+import { TELEGRAM_LOG_ENABLED } from "../../../utils/telegram-log";
+import { withBase } from "../../../utils/url";
+import { normalizeWalinePath } from "../../../utils/waline";
+import { WALINE_CLIENT_SCRIPT_URLS } from "../../../utils/waline-loader";
+
+const LOG_PAGE_SIZE = 10;
+
+export async function getStaticPaths() {
+  if (!TELEGRAM_LOG_ENABLED) return [];
+  const posts = await getCollection("log");
+  const sortedPosts = [...posts].sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+  const totalPages = Math.ceil(sortedPosts.length / 10) || 1;
+  // Page 1 lives at /log; only generate /log/page/2..N here.
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => ({
+    params: { page: String(i + 2) },
+    props: { posts: sortedPosts },
+  }));
+}
+
+interface Props {
+  posts: CollectionEntry<"log">[];
+}
+
+const { page } = Astro.params;
+const { posts } = Astro.props;
+const currentPage = parseInt(page as string, 10);
+const { items: paginatedPosts, pagination } = paginate(
+  posts,
+  currentPage,
+  LOG_PAGE_SIZE,
+);
+const [channel] = TELEGRAM_LOG_ENABLED ? await getCollection("logChannel") : [];
+const walinePath = normalizeWalinePath("/log");
+const walineServerUrl = (import.meta.env.PUBLIC_WALINE_SERVER_URL ?? "").trim();
+const walineCssHref = withBase("/vendor/waline.css");
+
+const labelKeys = {
+  subscribe: "log.subscribe",
+  subscribers: "log.subscribers",
+  views: "common.views",
+  edited: "log.edited",
+  openInTelegram: "log.openInTelegram",
+  video: "log.video",
+  forwardedFrom: "log.forwardedFrom",
+  missingMedia: "log.missingMedia",
+  unsupported: "log.unsupported",
+  older: "log.older",
+  like: "log.like",
+  comment: "log.comment",
+} satisfies Record<string, UiTranslationKey>;
+const labels = Object.fromEntries(
+  Object.entries(labelKeys).map(([name, key]) => [name, getDefaultUiText(key)]),
+);
+const pageTitleLabel = `${getDefaultUiText("log.metaTitle")} ${getDefaultUiText("legacy.pagePrefix")}${page}${getDefaultUiText("legacy.pageSuffix")}`;
+---
+
+<BaseLayout
+  title={`${pageTitleLabel} | ${SITE_TITLE}`}
+  description={getDefaultUiText("log.metaDescription")}
+  regions={{
+    asideEnd: [
+      { use: "widget/TelegramChannel", props: { channel } },
+      "widget/WritingPulse",
+      "widget/BlogStats",
+    ],
+  }}
+>
+  <main>
+    <div class="container">
+      <nav
+        class="breadcrumb"
+        data-i18n-aria-label="post.breadcrumbAria"
+        aria-label={getDefaultUiText("post.breadcrumbAria")}
+      >
+        <a href={withBase("/")} data-i18n="common.home"
+          >{getDefaultUiText("common.home")}</a
+        >
+        <span class="breadcrumb-sep">/</span>
+        <a href={withBase("/log")} data-i18n="log.pageCrumb"
+          >{getDefaultUiText("log.pageCrumb")}</a
+        >
+      </nav>
+
+      <header class="log-header">
+        <h1 data-i18n="log.title">{getDefaultUiText("log.title")}</h1>
+        <p class="log-lead" data-i18n="log.lead">
+          {getDefaultUiText("log.lead")}
+        </p>
+      </header>
+
+      <TelegramLog
+        posts={paginatedPosts}
+        channel={channel}
+        timeZone={telegramLog.timeZone}
+        labels={labels}
+        labelKeys={labelKeys}
+        walineServerUrl={walineServerUrl}
+        walinePathPrefix={walinePath}
+        walineCssHref={walineCssHref}
+        walineScriptUrls={WALINE_CLIENT_SCRIPT_URLS}
+        showOlderLink={!pagination.hasNext}
+      />
+
+      <Pagination pagination={pagination} basePath="/log" />
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .log-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .log-header h1 {
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.8rem, 2.6vw, 2.3rem);
+  }
+
+  .log-lead {
+    margin: 0;
+    color: var(--text-muted);
+  }
+</style>
