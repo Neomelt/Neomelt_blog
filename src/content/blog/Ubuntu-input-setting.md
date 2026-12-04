@@ -3,9 +3,10 @@ title: "Ubuntu系统雾凇输入法配置"
 description: "记录下Ubuntu配置雾凇输入法的过程"
 pubDate: "2026-02-18"
 pinned: false
-category: ""
+category: "工程实践"
 series: ""
 tags: ["输入法", "Ubuntu"]
+type: tech
 ---
 
 ## 前言

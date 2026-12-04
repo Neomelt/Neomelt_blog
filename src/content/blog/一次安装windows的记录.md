@@ -4,9 +4,10 @@ description: ""
 pubDate: "2026-03-29T22:10:00+08:00"
 pinned: false
 hidden: false
-category: "小妙招"
+category: "工程实践"
 series: ""
 tags: ["记录", "Windows"]
+type: tech
 ---
 
 # 前言

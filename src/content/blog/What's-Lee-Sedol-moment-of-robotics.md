@@ -7,6 +7,7 @@ hidden: false
 category: "随便写写"
 series: ""
 tags: ["思考", "AI", "机器人"]
+type: story
 ---
 
 前两天在X上看到Tairan He的一句评论："Everyone will have their Lee Sedol moment, just at a different time."

@@ -5,6 +5,7 @@ pubDate: "2025-08-14"
 category: "随便写写"
 series: ""
 tags: ["随想"]
+type: story
 ---
 
 这不是我第一次搭博客，但应该是认真想用起来的一次。

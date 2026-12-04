@@ -3,9 +3,10 @@ title: "git命令速查"
 description: "速查"
 pubDate: "2025-1-31"
 pinned: false
-category: "知识"
+category: "学习笔记"
 series: ""
-tags: ["git", "速查"]
+tags: ["Git", "速查"]
+type: tech
 ---
 
 ## Main Porcelain Commands（主要高层指令）

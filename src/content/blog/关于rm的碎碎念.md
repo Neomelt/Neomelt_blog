@@ -5,9 +5,9 @@ pubDate: "2026-06-07T14:10:00+08:00"
 updatedDate: "2026-08-29T10:55:26+08:00"
 pinned: false
 hidden: false
-category: ""
+category: "随便写写"
 series: ""
-tags: []
+tags: ["RoboMaster", "随笔"]
 type: story
 ---
 

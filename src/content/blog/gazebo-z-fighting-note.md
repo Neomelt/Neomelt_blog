@@ -4,9 +4,10 @@ description: "记录一次 Gazebo 仿真中灯条闪烁问题的排查过程，�
 pubDate: "2026-03-16T16:49:00+08:00"
 pinned: false
 hidden: false
-category: "开发记录"
+category: "工程实践"
 series: ""
 tags: ["Gazebo", "仿真", "SDF", "z-fighting", "渲染"]
+type: tech
 ---
 
 今天在 Gazebo 里调一个仿真模型时，遇到了一个显示问题：车体上的灯条只有在差不多正对着看的时候才显示得比较完整，一旦视角稍微偏一点，边缘就像缺了一块，转动镜头的时候还会忽隐忽现，大概像这样：
