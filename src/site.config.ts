@@ -117,7 +117,6 @@ export const siteLayout = {
     asideEnd: [
       "widget/WritingPulse",
       "widget/BlogStats",
-      { use: "widget/TagCloud", props: { limit: 18 } },
       "widget/SiteTech",
     ],
 

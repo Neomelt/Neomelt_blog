@@ -44,20 +44,12 @@ const latestLogSnippet = latestLog
         </span>
       </div>
 
-      <!-- 2-Column Editorial Frontispiece: Intro (Left) + Daily Marginalia (Right) -->
+      <!-- 2-Column Editorial Frontispiece: Title (Left) + Daily Marginalia (Right) -->
       <section class:list={["hero-block", { "has-marginalia": Boolean(latestLogSnippet) }]}>
         <div class="hero-main">
           <h1 class="hero-title" data-i18n="index.heroTitle">
             {getDefaultUiText("index.heroTitle")}
           </h1>
-          <div class="hero-copy">
-            <p data-i18n="index.heroIntro1">
-              {getDefaultUiText("index.heroIntro1")}
-            </p>
-            <p data-i18n="index.heroIntro2">
-              {getDefaultUiText("index.heroIntro2")}
-            </p>
-          </div>
         </div>
 
         {
@@ -123,8 +115,6 @@ const latestLogSnippet = latestLog
                   pubDate={pubDate}
                   year={year}
                   yearMark={yearMark}
-                  showReadingTime
-                  showTags
                 />
               );
             })
@@ -159,7 +149,7 @@ const latestLogSnippet = latestLog
     flex-shrink: 0;
   }
 
-  /* 2-Column Editorial Frontispiece (卷首语 + 右侧页边日常并立) */
+  /* 2-Column Editorial Frontispiece (大标题 + 右侧页边日常并立) */
   .hero-block {
     margin-bottom: 2.75rem;
     padding-bottom: 2.15rem;
@@ -180,18 +170,7 @@ const latestLogSnippet = latestLog
     line-height: 1.28;
     letter-spacing: -0.012em;
     color: var(--text);
-    margin: 0 0 0.9rem;
-  }
-
-  .hero-copy p {
-    margin: 0 0 0.65rem;
-    font-size: 0.98rem;
-    line-height: 1.82;
-    color: var(--text-muted);
-  }
-
-  .hero-copy p:last-child {
-    margin-bottom: 0;
+    margin: 0;
   }
 
   /* Right-hand Daily Marginalia (页边批注) */
@@ -252,7 +231,8 @@ const latestLogSnippet = latestLog
 
   .marginalia-body {
     margin: 0;
-    font-size: 0.9rem;
+    font-family: var(--font-prose);
+    font-size: 0.92rem;
     line-height: 1.72;
     color: var(--text);
   }
